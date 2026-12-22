@@ -1,0 +1,77 @@
+{
+  "product": "Selah",
+  "version": "2.1.0",
+  "channel": "Preview build",
+  "signing": "Self-signed project certificates; publisher identity is not verified by a public certificate authority.",
+  "extensionSupport": "Unpacked Chrome extensions only, with a documented subset of extension APIs; CRX/Chrome Web Store installation is not supported by Electron.",
+  "platforms": [
+    {
+      "platform": "Windows 10/11 x64",
+      "artifact": "Selah-Setup-2.1.0.exe",
+      "url": "https://github.com/YOUR-USERNAME/selah-browser/releases/latest/download/Selah-Setup-2.1.0.exe",
+      "signing": "Authenticode (self-signed)"
+    },
+    {
+      "platform": "Windows 10/11 x64 (portable)",
+      "artifact": "Selah-Portable-2.1.0.exe",
+      "url": "https://github.com/YOUR-USERNAME/selah-browser/releases/latest/download/Selah-Portable-2.1.0.exe",
+      "signing": "Authenticode (self-signed)"
+    },
+    {
+      "platform": "Android 7+ (APK)",
+      "artifact": "Selah-2.1.0.apk",
+      "url": "https://github.com/YOUR-USERNAME/selah-browser/releases/latest/download/Selah-2.1.0.apk",
+      "signing": "Self-signed release keystore"
+    },
+    {
+      "platform": "Linux x64",
+      "artifact": "Selah-2.1.0-Linux-x86_64.AppImage",
+      "url": "https://github.com/YOUR-USERNAME/selah-browser/releases/latest/download/Selah-2.1.0-Linux-x86_64.AppImage",
+      "signing": "Unsigned"
+    },
+    {
+      "platform": "macOS 11+ (Apple silicon)",
+      "artifact": "Selah-2.1.0-macOS-arm64.zip",
+      "url": "https://github.com/YOUR-USERNAME/selah-browser/releases/latest/download/Selah-2.1.0-macOS-arm64.zip",
+      "signing": "Unsigned; notarization requires an Apple Developer ID"
+    },
+    {
+      "platform": "macOS 11+ (Intel)",
+      "artifact": "Selah-2.1.0-macOS-x64.zip",
+      "url": "https://github.com/YOUR-USERNAME/selah-browser/releases/latest/download/Selah-2.1.0-macOS-x64.zip",
+      "signing": "Unsigned; notarization requires an Apple Developer ID"
+    },
+    {
+      "platform": "iOS / iPadOS",
+      "artifact": null,
+      "url": null,
+      "signing": "Not available: Apple requires iOS browsers to use WebKit and build natively with Xcode."
+    }
+  ],
+  "files": {
+    "Selah-Setup-2.1.0.exe": {
+      "bytes": 121074368,
+      "sha256": "a8a32a4885eada239d9b31be0b18fa5a0b76437e9bce9197e3dd7538fc5a7a88"
+    },
+    "Selah-Portable-2.1.0.exe": {
+      "bytes": 110109304,
+      "sha256": "a671f93efd99787d2e3cf36b8435087ebc261ea138f154b3342e51dcc6eac68f"
+    },
+    "Selah-2.1.0.apk": {
+      "bytes": 58433,
+      "sha256": "d741696cfac5cc2e61fe9cc2cf61a789f5ac4bdfa7a1b3e90fc8cd424ffb2eac"
+    },
+    "Selah-2.1.0-Linux-x86_64.AppImage": {
+      "bytes": 0,
+      "sha256": null
+    },
+    "Selah-2.1.0-macOS-arm64.zip": {
+      "bytes": 0,
+      "sha256": null
+    },
+    "Selah-2.1.0-macOS-x64.zip": {
+      "bytes": 0,
+      "sha256": null
+    }
+  }
+}

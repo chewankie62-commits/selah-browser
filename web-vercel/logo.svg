@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>Selah — the pause mark</title>
+  <circle cx="16" cy="16" r="15" fill="#2c5544"/>
+  <rect x="10.25" y="9" width="4.2" height="14" rx="2.1" fill="#faf9f5"/>
+  <rect x="17.55" y="9" width="4.2" height="14" rx="2.1" fill="#faf9f5"/>
+</svg>

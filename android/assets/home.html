@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Selah</title>
+  <style>
+    :root {
+      --paper: #f4f3ed; --surface: #fcfbf8; --ink: #202720; --muted: #6b766d;
+      --rule: #d9ded7; --green: #355c49; --green-dark: #263f33; --gold: #a8864c;
+      --serif: Georgia, 'Times New Roman', serif;
+      --sans: -apple-system, 'Segoe UI', Roboto, system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; background: var(--paper); color: var(--ink);
+      font: 15px/1.5 var(--sans); padding: 40px 22px 60px;
+    }
+    .brand { display: flex; align-items: center; gap: 9px; margin-bottom: 40px; }
+    .mark { width: 22px; height: 22px; border-radius: 50%; background: var(--green); position: relative; }
+    .mark::before { content: ""; position: absolute; left: 50%; top: 4px; bottom: 4px; width: 2px; margin-left: -1px; background: #f5f2e9; border-radius: 2px; }
+    .mark::after { content: ""; position: absolute; left: 50%; top: 8px; width: 10px; height: 2px; margin-left: -5px; background: #f5f2e9; border-radius: 2px; }
+    .brand b { font: 600 17px var(--serif); letter-spacing: -.02em; }
+    .kicker { font-size: 10px; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; color: var(--green); margin-bottom: 10px; }
+    blockquote.verse { margin: 0 0 8px; font: 400 22px/1.42 var(--serif); }
+    .ref { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--gold); margin-bottom: 26px; }
+    .note { border-left: 3px solid var(--gold); background: var(--surface); border-radius: 0 12px 12px 0; padding: 14px 16px; margin: 0 0 30px; }
+    .note h3 { margin: 0 0 6px; font: 600 15px var(--serif); }
+    .note p { margin: 0; font-size: 13px; line-height: 1.6; color: #4c564e; }
+    .links h4 { margin: 0 0 10px; font-size: 10px; letter-spacing: .13em; text-transform: uppercase; color: var(--muted); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 9px; }
+    .grid a {
+      display: flex; flex-direction: column; gap: 7px; padding: 12px;
+      background: var(--surface); border: 1px solid var(--rule); border-radius: 12px;
+      text-decoration: none; color: var(--ink); font-size: 12.5px; font-weight: 500;
+    }
+    .grid a:active { border-color: var(--green); }
+    .badge { width: 26px; height: 26px; border-radius: 8px; background: var(--green); color: #f5f2e9; display: grid; place-items: center; font: 700 11px var(--sans); }
+    .foot { margin-top: 30px; padding-top: 14px; border-top: 1px solid var(--rule); font-size: 11px; color: var(--muted); line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <div class="brand"><span class="mark"></span><b>Selah</b></div>
+
+  <div class="kicker">Verse for the day · KJV</div>
+  <blockquote class="verse" id="verse">…</blockquote>
+  <div class="ref" id="ref"></div>
+
+  <div class="note">
+    <h3 id="advice-title"></h3>
+    <p id="advice-body"></p>
+  </div>
+
+  <div class="links">
+    <h4>Quick links</h4>
+    <div class="grid">
+      <a href="https://www.biblegateway.com/"><span class="badge">BG</span>Bible Gateway</a>
+      <a href="https://www.bible.com/"><span class="badge">YV</span>YouVersion</a>
+      <a href="https://www.desiringgod.org/"><span class="badge">DG</span>Desiring God</a>
+      <a href="https://hymnary.org/"><span class="badge">Hy</span>Hymnary</a>
+      <a href="https://en.wikipedia.org/"><span class="badge">W</span>Wikipedia</a>
+      <a href="https://www.openstreetmap.org/"><span class="badge">M</span>Maps</a>
+    </div>
+  </div>
+
+  <div class="foot">
+    Guard is on: known harmful domains are blocked before requests leave your phone,
+    and safe search stays strict. History stays on this device.
+  </div>
+
+<script src="verses.js"></script>
+<script>
+  var D = window.SelahData;
+  var v = D.verseOfDay();
+  var a = D.adviceOfDay();
+  document.getElementById('verse').textContent = '\u201C' + v.text + '\u201D';
+  document.getElementById('ref').textContent = v.ref + ' · King James Version';
+  document.getElementById('advice-title').textContent = a.title;
+  document.getElementById('advice-body').textContent = a.body;
+</script>
+</body>
+</html>

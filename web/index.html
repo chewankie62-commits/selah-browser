@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Selah is a Chromium desktop browser with everyday browser essentials, optional faith and focus tools, and transparent on-device controls.">
+  <meta name="theme-color" content="#f4f3ed">
+  <title>Selah Browser — A browser first</title>
+  <link rel="icon" type="image/png" href="build/icon.png">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="wordmark" href="#top" aria-label="Selah Browser home">
+      <span class="mark"><i></i></span><span>selah<span class="wordmark-sub">browser</span></span>
+    </a>
+    <nav aria-label="Main navigation">
+      <a href="#browser">Browser</a>
+      <a href="#counsel">Counsel</a>
+      <a href="#screens">Screens</a>
+      <a href="#faq">FAQ</a>
+      <a href="#download">Download</a>
+    </nav>
+    <a class="button button-small button-dark" href="renderer/index.html">Open preview</a>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="status-dot"></span> Chromium desktop · Project preview</div>
+        <h1>Use the web.<br><em>Keep your bearings.</em></h1>
+        <p class="hero-lead">A straightforward browser for everyday browsing, with an on-device counselor that answers with Scripture, content guardrails, and no tracking. The browser stays useful even when you turn every faith feature off.</p>
+        <div class="hero-actions">
+          <a class="button button-dark" href="#download">Download for your platform <span aria-hidden="true">↓</span></a>
+          <a class="button button-light" href="renderer/index.html">Try the interactive preview</a>
+        </div>
+        <p class="hero-note">Windows · macOS · Linux · Android · Current release: <span id="release-version-short">2.1.0</span></p>
+      </div>
+
+      <div class="hero-visual" aria-label="Preview of the Selah browser interface">
+        <div class="mock-browser">
+          <div class="mock-topline">
+            <div class="mock-brand"><span class="mark mark-small"><i></i></span>Selah</div>
+            <div class="mock-tab active">Start Page</div>
+            <div class="mock-tab">Bible Gateway</div>
+            <div class="mock-plus">+</div>
+            <div class="mock-controls"><i></i><i></i><i></i></div>
+          </div>
+          <div class="mock-omnibox">
+            <span class="mock-nav">‹</span><span class="mock-nav">›</span><span class="mock-nav">↻</span>
+            <span class="mock-lock">⌑</span><span class="mock-placeholder">Search or enter an address</span>
+            <span class="mock-action">☆</span><span class="mock-action">⋯</span>
+          </div>
+          <div class="mock-content">
+            <div class="mock-time">A quieter place to start</div>
+            <div class="mock-search">⌕ &nbsp;Search the web safely</div>
+            <div class="mock-dials"><i>BG</i><i>YV</i><i>DG</i><i>W</i><i>+</i></div>
+            <div class="mock-verse">“Thy word is a lamp unto my feet, and a light unto my path.”</div>
+            <div class="mock-ref">PSALM 119:105 · KJV</div>
+          </div>
+          <div class="mock-rail"><span>▦</span><span>◷</span><span>▤</span><span>◇</span></div>
+        </div>
+        <div class="visual-caption"><span>01 / Start Page</span><span>Wallpaper, shortcuts and Scripture are all optional.</span></div>
+      </div>
+    </section>
+
+    <section class="trustline" aria-label="Product facts">
+      <div><strong>Chromium 156</strong><span>Current web engine</span></div>
+      <div><strong>0 trackers</strong><span>In the app itself — no telemetry</span></div>
+      <div><strong>Offline AI</strong><span>Counsel never leaves the device</span></div>
+      <div><strong>4 platforms</strong><span>Windows, macOS, Linux, Android</span></div>
+    </section>
+
+    <section class="section browser-section" id="browser">
+      <div class="section-heading">
+        <div class="eyebrow">01 — The browser</div>
+        <h2>Familiar where it matters.<br><em>Honest where it counts.</em></h2>
+        <p>Tabs, address bar, history, bookmarks, downloads, printing, find-in-page, zoom, session restore, and regular Chromium websites form the core. Faith features are additions, not the price of entry.</p>
+      </div>
+      <div class="feature-grid">
+        <article class="feature-card feature-wide">
+          <span class="feature-index">A</span>
+          <h3>Navigation that behaves like a browser</h3>
+          <p>Back and forward, reload, home, keyboard shortcuts, tab recovery, link context menus, safe-search options, and direct URL entry. No fake “web app” shell in the Windows app: pages render in Chromium.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-index">B</span>
+          <h3>Workspaces for different kinds of attention</h3>
+          <p>Keep study, family, and general browsing in separate tab sets. Rename them, create your own, move tabs, and restore your session.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-index">C</span>
+          <h3>Bookmarks you can take with you</h3>
+          <p>Organize locally, then import or export the standard Netscape bookmark HTML used by major desktop browsers.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-index">D</span>
+          <h3>Private tabs with clear limits</h3>
+          <p>Private tabs use an in-memory Chromium session and are excluded from local history and session restore. Downloads remain on disk; websites and network providers still see requests.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-index">E</span>
+          <h3>Accessibility without hunting</h3>
+          <p>Compact, standard, and large interface sizing; keyboard-first navigation; visible focus; and reduced clutter instead of endless control surfaces.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-index">F</span>
+          <h3>Clear site information</h3>
+          <p>The address-bar site panel distinguishes HTTPS from HTTP and shows Guard status and blocked tracker counts. Encryption means the connection is encrypted, not that a site is trustworthy.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section counsel-section" id="counsel">
+      <div class="counsel-grid">
+        <div class="counsel-shot">
+          <img data-shot="build/site/counsel.png" src="build/site/counsel.png" alt="Selah Counsel: a private chat that answers with Bible verses and practical steps" loading="lazy">
+        </div>
+        <div class="counsel-copy">
+          <div class="eyebrow">02 — Selah Counsel</div>
+          <h2>An advisor that works offline,<br><em>and answers with Scripture.</em></h2>
+          <p>Type what you are carrying — “I keep looking at things I shouldn’t,” “I’m angry at my brother,” “I can’t stop betting.” Counsel reads your words on this device, names the struggle, answers with a King James Bible verse, plain-spoken advice, and two or three concrete next steps.</p>
+          <ul class="check-list">
+            <li>Runs entirely offline — there is no server to send your words to</li>
+            <li>Covers purity, anger, anxiety, drinking, gambling, lying, laziness, pride, forgiveness and more</li>
+            <li>Crisis words get an urgent-care response with real hotline guidance</li>
+            <li>Reachable from the sidebar, the Start Page, and the blocked-page pause screen</li>
+          </ul>
+          <p class="caveat">It is honest about its limits: not a person, not a pastor, not a therapist. For real weight, it points you to real people.</p>
+          <a class="button button-light" href="renderer/index.html">Try Counsel in the preview</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section tools-section" id="tools">
+      <div class="tools-copy">
+        <div class="eyebrow">03 — Optional tools</div>
+        <h2>Faithful by invitation,<br><em>not by coercion.</em></h2>
+        <p>A KJV verse, practical counsel, private reflection, a reading plan, and a short breathing prayer are available when useful. They can be ignored, customized, or disabled. Selah does not claim to judge a person’s conscience or replace a pastor, clinician, or trusted friend.</p>
+        <ul class="check-list">
+          <li>Daily Scripture and context-based readings</li>
+          <li>Optional, local reflection notes and a reading plan</li>
+          <li>Offline soundscapes and guided pause timer</li>
+          <li>Personal Guard lists with a PIN-based friction lock</li>
+        </ul>
+      </div>
+      <div class="tools-quote">
+        <div class="quote-rule"></div>
+        <blockquote>“Let all things be done decently and in order.”</blockquote>
+        <cite>1 Corinthians 14:40 · KJV</cite>
+        <p class="quote-note">The product principle is simple: ordinary browser tasks first; optional habits and guardrails second.</p>
+      </div>
+    </section>
+
+    <section class="section gallery-section" id="screens">
+      <div class="section-heading compact-heading">
+        <div class="eyebrow">04 — The interface</div>
+        <h2>Calm surfaces. Real browsing.</h2>
+        <p>Wallpapers diffuse through the window surfaces. When the hour turns, the interface follows with an optional dark setting.</p>
+      </div>
+      <div class="shot-grid">
+        <figure><img data-shot="build/site/start.png" src="build/site/start.png" alt="Selah Start Page with wallpaper, search, shortcuts and a Bible verse" loading="lazy"><figcaption>Start Page — search, shortcuts, daily verse</figcaption></figure>
+        <figure><img data-shot="build/site/news.png" src="build/site/news.png" alt="Selah News feed with publisher categories" loading="lazy"><figcaption>News — real publisher feeds, filtered</figcaption></figure>
+        <figure><img data-shot="build/site/today.png" src="build/site/today.png" alt="Selah Daily Counsel page with scripture themes" loading="lazy"><figcaption>Daily Counsel — verse, advice, practice</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="section extension-section">
+      <div class="section-heading compact-heading">
+        <div class="eyebrow">05 — Extensions</div>
+        <h2>Add-ons that do one job each.</h2>
+        <p>Selah includes a small set of first-party page helpers and can load unpacked Chromium extensions after permission review. Electron supports only a subset of Chrome extension APIs; CRX installation and full Chrome Web Store compatibility are not supported. We do not present a mock store as a real marketplace.</p>
+      </div>
+      <div class="extension-callout">
+        <span class="callout-symbol">↗</span>
+        <div><strong>For extension developers</strong><p>Use “Load unpacked extension folder” and review the extension’s declared permissions before enabling it. Private tabs do not load user extensions.</p></div>
+        <a href="https://www.electronjs.org/docs/latest/api/extensions" target="_blank" rel="noreferrer">Electron compatibility notes</a>
+      </div>
+    </section>
+
+    <section class="section news-section" id="sources">
+      <div class="section-heading compact-heading">
+        <div class="eyebrow">06 — Sources</div>
+        <h2>Real publishers. Live feeds.</h2>
+        <p>News cards are fetched from publisher RSS feeds, attributed, time-stamped, and linked to the source. When feeds are unavailable, Selah shows source directories instead of fabricated recent headlines.</p>
+      </div>
+      <div class="source-list" id="source-list">
+        <a href="https://www.christianitytoday.com/" target="_blank" rel="noreferrer">Christianity Today <span>Faith &amp; Church</span></a>
+        <a href="https://www.thegospelcoalition.org/" target="_blank" rel="noreferrer">The Gospel Coalition <span>Faith &amp; Church</span></a>
+        <a href="https://www.relevantmagazine.com/" target="_blank" rel="noreferrer">Relevant Magazine <span>Faith &amp; Church</span></a>
+        <a href="https://www.focusonthefamily.com/" target="_blank" rel="noreferrer">Focus on the Family <span>Family &amp; Living</span></a>
+        <a href="https://www.bbc.com/news/world" target="_blank" rel="noreferrer">BBC World News <span>World</span></a>
+        <a href="https://www.npr.org/sections/news/" target="_blank" rel="noreferrer">NPR <span>World</span></a>
+        <a href="https://www.pbs.org/newshour/" target="_blank" rel="noreferrer">PBS NewsHour <span>World</span></a>
+        <a href="https://arstechnica.com/" target="_blank" rel="noreferrer">Ars Technica <span>Technology</span></a>
+        <a href="https://www.nasa.gov/news/" target="_blank" rel="noreferrer">NASA <span>Science</span></a>
+      </div>
+      <p class="source-note">Publishers own their reporting. Selah summarizes feed descriptions and sends readers to the source. The RSS feed list and fetch behavior are documented in <a href="SOURCES.md">SOURCES.md</a>.</p>
+    </section>
+
+    <section class="section privacy-section" id="privacy">
+      <div class="privacy-box">
+        <div class="eyebrow">07 — Privacy &amp; trust</div>
+        <h2>Local storage is not the same as no network.</h2>
+        <p>Selah does not provide account sync or telemetry, and the Counsel feature runs on your device — there is no server to send your words to. When you search, browse, load news, use an extension, or download a file, the relevant provider or website receives network requests. Guard lists are a local, heuristic layer — not a malware reputation service or a guarantee that every harmful page will be blocked.</p>
+        <div class="privacy-links">
+          <a href="PRIVACY.md">Privacy details</a>
+          <a href="SECURITY.md">Security limitations &amp; reporting</a>
+          <a href="README.md">Build and release notes</a>
+          <a href="QA-PERSONAS.md">QA walkthroughs</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section faq-section" id="faq">
+      <div class="section-heading compact-heading">
+        <div class="eyebrow">08 — Questions</div>
+        <h2>Straight answers.</h2>
+      </div>
+      <div class="faq-list">
+        <details open><summary>Is it really free? Where's the catch?</summary><p>Free, no account, no subscription. Selah makes money from nothing and collects nothing. The tradeoff is honest: there is no cloud sync, and you back up your own bookmarks.</p></details>
+        <details><summary>How is this different from Chrome or Edge?</summary><p>Same Chromium rendering core as those browsers. Selah adds on-device content guardrails, the offline Scripture counselor, workspaces, and a strict no-telemetry policy — and it removes the account push, ad platform, and usage reporting.</p></details>
+        <details><summary>Can the Guard be turned off by my teenager?</summary><p>Not silently. Guard settings sit behind an optional PIN lock, the one-time bypass button disappears when locked, and protection extensions can't be disabled while the lock is on. It is friction and accountability — not a jail.</p></details>
+        <details><summary>Does the AI send my words anywhere?</summary><p>No. Counsel is a rules-based advisor bundled inside the app; it matches what you write against local topics and answers with Scripture and practical steps. It cannot work offline only — that's the point.</p></details>
+        <details><summary>Why is there no iPhone version?</summary><p>Apple requires every iOS browser to use Apple's WebKit engine and be built with Xcode on a Mac. Chromium-based browsers legally cannot ship on iOS. Selah exists on Windows, macOS, Linux and Android.</p></details>
+        <details><summary>Can I install Chrome extensions?</summary><p>Partly. Selah loads unpacked extension folders with a permission review, but Electron supports a subset of Chrome's extension APIs, so some store extensions won't work. We won't pretend otherwise.</p></details>
+        <details><summary>What do the downloads cost?</summary><p>Nothing. The installer is about 116 MB for Windows; the portable build 105 MB; Android under 1 MB; macOS and Linux around 35–100 MB.</p></details>
+      </div>
+    </section>
+
+    <section class="download-section" id="download">
+      <div class="download-copy">
+        <div class="eyebrow">Multi-platform preview release</div>
+        <h2>Install Selah.<br><em>Keep the browser yours.</em></h2>
+        <p>Windows 10/11 (installer &amp; portable), Linux (AppImage), macOS (zip, Apple silicon &amp; Intel), and Android 7+ (APK). Signatures are self-signed project certificates — publish-ready files, but stores will ask you for your own developer accounts.</p>
+      </div>
+      <div class="download-card" id="release-card">
+        <div class="release-line"><span>Project version</span><strong id="release-version">2.1.0</strong></div>
+        <a id="installer-link" class="button button-cream" href="dist/Selah-Setup-2.1.0.exe" download>Windows installer <span>↓</span></a>
+        <a id="portable-link" class="button button-outline" href="dist/Selah-Portable-2.1.0.exe" download>Windows portable</a>
+        <a id="apk-link" class="button button-cream" href="dist/Selah-2.1.0.apk" download>Android APK <span>↓</span></a>
+        <a id="linux-link" class="button button-outline" href="dist/Selah-2.1.0-Linux-x86_64.AppImage" download>Linux AppImage</a>
+        <a id="mac-link" class="button button-outline" href="dist/Selah-2.1.0-mOS.zip" download>macOS (Apple silicon)</a>
+        <p class="checksum-label">SHA-256 checksums are displayed after the files are built.</p>
+        <pre id="checksum-list" class="checksum-list">Preview build · self-signed publisher</pre>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <a class="wordmark" href="#top"><span class="mark"><i></i></span><span>selah<span class="wordmark-sub">browser</span></span></a>
+    <p>Independent project preview. Not affiliated with Google Chrome, Microsoft Edge, Vivaldi, or the listed publishers. The Selah name has not been trademark-cleared and is a working title.</p>
+    <div><a href="PRIVACY.md">Privacy</a><a href="SOURCES.md">Sources</a><a href="SECURITY.md">Security</a><a href="QA-PERSONAS.md">QA</a></div>
+  </footer>
+
+  <script src="site-images.js"></script>
+  <script>
+    (async function () {
+      /* Real product screenshots, embedded so the site is self-contained. */
+      const I = window.SelahSiteImages || {};
+      const shotMap = {
+        'build/site/start.png': I.start, 'build/site/counsel.png': I.counsel,
+        'build/site/news.png': I.news, 'build/site/today.png': I.today
+      };
+      for (const img of document.querySelectorAll('img[data-shot]')) {
+        const data = shotMap[img.dataset.shot];
+        if (data) img.src = data;
+      }
+
+      const version = document.getElementById('release-version');
+      const installer = document.getElementById('installer-link');
+      const portable = document.getElementById('portable-link');
+      const apk = document.getElementById('apk-link');
+      const linuxLink = document.getElementById('linux-link');
+      const macLink = document.getElementById('mac-link');
+      const hashes = document.getElementById('checksum-list');
+
+      /* Release metadata: live API (local preview) or the static file
+         (GitHub Pages / Vercel / any static host). */
+      let release = null;
+      for (const url of ['/api/releases', 'releases.json']) {
+        try {
+          const r = await fetch(url);
+          if (r.ok) { release = await r.json(); break; }
+        } catch (e) {}
+      }
+      if (!release) {
+        hashes.textContent = 'Build artifacts are not available on this server.';
+        return;
+      }
+      version.textContent = release.version + ' · ' + release.channel;
+      const shortVersion = document.getElementById('release-version-short');
+      if (shortVersion) shortVersion.textContent = release.version;
+
+      const v = release.version;
+      const byArtifact = {};
+      for (const p of release.platforms || []) if (p.artifact) byArtifact[p.artifact] = p;
+      const artifacts = [
+        ['Selah-Setup-' + v + '.exe', installer],
+        ['Selah-Portable-' + v + '.exe', portable],
+        ['Selah-' + v + '.apk', apk],
+        ['Selah-' + v + '-Linux-x86_64.AppImage', linuxLink],
+        ['Selah-' + v + '-macOS-arm64.zip', macLink]
+      ];
+      for (const [name, el] of artifacts) {
+        const platform = byArtifact[name];
+        if (platform && platform.url) { el.href = platform.url; el.removeAttribute('download'); }
+        else { el.href = 'dist/' + name; el.download = name; }
+      }
+      hashes.textContent = Object.entries(release.files || {})
+        .filter(([, file]) => file && file.sha256)
+        .map(([name, file]) => name + '\nSHA-256 ' + file.sha256)
+        .join('\n\n') || release.signing;
+    })();
+  </script>
+</body>
+</html>

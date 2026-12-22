@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Selah Scripture Highlighter (Sample Chrome Extension)",
+  "version": "1.0.0",
+  "description": "Sample unpacked Manifest V3 Chrome extension demonstrating native Chromium extension loading in Selah.",
+  "content_scripts": [
+    {
+      "matches": ["https://*/*", "http://*/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

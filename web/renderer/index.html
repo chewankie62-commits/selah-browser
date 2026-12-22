@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-accent="sage">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data: blob:; font-src 'self' file: data:; connect-src 'self'; form-action 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'">
+  <title>Selah — A Quieter Browser</title>
+  <link rel="icon" type="image/png" href="../build/icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<svg class="svg-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-back" viewBox="0 0 20 20"><path d="M12.5 4.8 7.3 10l5.2 5.2"/></symbol>
+  <symbol id="i-forward" viewBox="0 0 20 20"><path d="M7.5 4.8 12.7 10l-5.2 5.2"/></symbol>
+  <symbol id="i-reload" viewBox="0 0 20 20"><path d="M15.8 8.2a6 6 0 1 0 .2 4"/><path d="M15.8 4v4.2h-4.2"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 20 20"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></symbol>
+  <symbol id="i-home" viewBox="0 0 20 20"><path d="M3.6 9.3 10 4l6.4 5.3"/><path d="M5.5 8.5V16h9V8.5"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 20 20"><rect x="3.5" y="3.5" width="5.3" height="5.3" rx="1.4"/><rect x="11.2" y="3.5" width="5.3" height="5.3" rx="1.4"/><rect x="3.5" y="11.2" width="5.3" height="5.3" rx="1.4"/><rect x="11.2" y="11.2" width="5.3" height="5.3" rx="1.4"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 20 20"><path d="M10 4.2v11.6M4.2 10h11.6"/></symbol>
+  <symbol id="i-close" viewBox="0 0 20 20"><path d="M5.8 5.8l8.4 8.4M14.2 5.8l-8.4 8.4"/></symbol>
+  <symbol id="i-min" viewBox="0 0 20 20"><path d="M4.8 10h10.4"/></symbol>
+  <symbol id="i-max" viewBox="0 0 20 20"><rect x="5" y="5" width="10" height="10" rx="1.5"/></symbol>
+  <symbol id="i-restore" viewBox="0 0 20 20"><rect x="4.5" y="7" width="8.5" height="8.5" rx="1.2"/><path d="M7.2 7V4.5h8.3v8.3H13"/></symbol>
+  <symbol id="i-star" viewBox="0 0 20 20"><path d="m10 3.2 2.1 4.2 4.6.7-3.3 3.2.8 4.6-4.2-2.2-4.2 2.2.8-4.6-3.3-3.2 4.6-.7L10 3.2Z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 20 20"><path d="M10 2.7 16.2 5v5c0 3.5-2.5 5.9-6.2 7.3C6.3 15.9 3.8 13.5 3.8 10V5L10 2.7Z"/><path d="m7.6 10 1.7 1.7 3.3-3.5"/></symbol>
+  <symbol id="i-shield-off" viewBox="0 0 20 20"><path d="M10 2.7 16.2 5v5c0 3.5-2.5 5.9-6.2 7.3C6.3 15.9 3.8 13.5 3.8 10V5L10 2.7Z"/><path d="M4.2 4.2l11.6 11.6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 20 20"><circle cx="8.9" cy="8.9" r="5"/><path d="m12.6 12.6 3.5 3.5"/></symbol>
+  <symbol id="i-history" viewBox="0 0 20 20"><path d="M3.8 8.3a6.3 6.3 0 1 1 .5 4.4"/><path d="M3.8 4.8v3.6h3.6"/><path d="M10 6.5V10l2.5 1.5"/></symbol>
+  <symbol id="i-bookmarks" viewBox="0 0 20 20"><path d="M5.4 3.6h9.2v12.8L10 13.5l-4.6 2.9V3.6Z"/></symbol>
+  <symbol id="i-download" viewBox="0 0 20 20"><path d="M10 3.6v8.8"/><path d="m6.7 9.3 3.3 3.3 3.3-3.3"/><path d="M4.2 15.6h11.6"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 20 20"><path d="M3.5 6h13M3.5 10h13M3.5 14h13"/><circle cx="7" cy="6" r="1.6" fill="currentColor"/><circle cx="13" cy="10" r="1.6" fill="currentColor"/><circle cx="8.5" cy="14" r="1.6" fill="currentColor"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 20 20"><circle cx="10" cy="10" r="2.6"/><path d="M10 2.8v2M10 15.2v2M2.8 10h2M15.2 10h2M4.9 4.9l1.4 1.4M13.7 13.7l1.4 1.4M15.1 4.9l-1.4 1.4M6.3 13.7l-1.4 1.4"/></symbol>
+  <symbol id="i-puzzle" viewBox="0 0 20 20"><path d="M7.5 4.5a1.8 1.8 0 1 1 3.6 0h3.1a1.3 1.3 0 0 1 1.3 1.3v3a1.8 1.8 0 1 1 0 3.6v3.1a1.3 1.3 0 0 1-1.3 1.3h-3.1a1.8 1.8 0 1 0-3.6 0H4.8a1.3 1.3 0 0 1-1.3-1.3v-3.1a1.8 1.8 0 1 0 0-3.6V5.8a1.3 1.3 0 0 1 1.3-1.3h2.7Z"/></symbol>
+  <symbol id="i-news" viewBox="0 0 20 20"><rect x="3.2" y="4" width="13.6" height="12" rx="1.8"/><path d="M6.2 7.5h4.2M6.2 10.5h7.6M6.2 13.2h5.5"/></symbol>
+  <symbol id="i-break" viewBox="0 0 20 20"><path d="M10 3.2v13.6M4.1 6.6l11.8 6.8M15.9 6.6 4.1 13.4"/><circle cx="10" cy="10" r="2.1" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-waves" viewBox="0 0 20 20"><path d="M3.2 8.2c2-2.2 4.6-2.2 6.8 0s4.8 2.2 6.8 0"/><path d="M3.2 12.2c2-2.2 4.6-2.2 6.8 0s4.8 2.2 6.8 0"/></symbol>
+  <symbol id="i-verse" viewBox="0 0 20 20"><path d="M4 4.5h4.8c1.2 0 1.9.7 1.9 1.9v9.1c0-1.1-.7-1.8-1.9-1.8H4V4.5Z"/><path d="M16 4.5h-3.4c-1.2 0-1.9.7-1.9 1.9v9.1c0-1.1.7-1.8 1.9-1.8H16V4.5Z"/></symbol>
+  <symbol id="i-more" viewBox="0 0 20 20"><circle cx="4.5" cy="10" r="1.1" fill="currentColor" stroke="none"/><circle cx="10" cy="10" r="1.1" fill="currentColor" stroke="none"/><circle cx="15.5" cy="10" r="1.1" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 20 20"><rect x="7" y="7" width="8.6" height="8.6" rx="1.3"/><path d="M12.8 7V4.6H4.6v8.2H7"/></symbol>
+  <symbol id="i-external" viewBox="0 0 20 20"><path d="M11 4.2h4.8V9"/><path d="m15.8 4.2-6.8 6.8"/><path d="M14.8 12.2v3.3H4.5V5.2h3.3"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 20 20"><path d="M4.8 6h10.4M8 6V4.3h4V6M6.4 6l.6 9.8h6l.6-9.8"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 20 20"><rect x="5" y="8.8" width="10" height="7.2" rx="1.5"/><path d="M7.3 8.8V6.6a2.7 2.7 0 0 1 5.4 0v2.2"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 20 20"><path d="M4.2 10h11.2"/><path d="m11.8 6.4 3.6 3.6-3.6 3.6"/></symbol>
+  <symbol id="i-play" viewBox="0 0 20 20"><path d="M6.8 4.6 15.2 10l-8.4 5.4V4.6Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 20 20"><rect x="6" y="4.8" width="2.8" height="10.4" rx=".8" fill="currentColor" stroke="none"/><rect x="11.2" y="4.8" width="2.8" height="10.4" rx=".8" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-print" viewBox="0 0 20 20"><path d="M5.6 7V3.8h8.8V7"/><rect x="3.8" y="7" width="12.4" height="5.8" rx="1.2"/><path d="M5.8 12h8.4v4.2H5.8z"/></symbol>
+  <symbol id="i-info" viewBox="0 0 20 20"><circle cx="10" cy="10" r="6.5"/><path d="M10 9.2v4.2M10 6.6v.2"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 20 20"><circle cx="10" cy="10" r="3.2"/><path d="M10 2.8v2M10 15.2v2M2.8 10h2M15.2 10h2M4.9 4.9l1.4 1.4M13.7 13.7l1.4 1.4M15.1 4.9l-1.4 1.4M6.3 13.7l-1.4 1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 20 20"><path d="M15.2 12.5A6.4 6.4 0 0 1 7.5 4.8a6.4 6.4 0 1 0 7.7 7.7Z"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 20 20"><path d="M12.6 3.8 16.2 7.4l-2.3 2.3.5 3.1-2.5-2.5-4.3 4.3-.9-.9 4.3-4.3-2.5-2.5 3.1.5 1-3.6Z"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 20 20"><path d="M3.4 5.5A1.5 1.5 0 0 1 4.9 4h3.5l1.6 1.8h5.1a1.5 1.5 0 0 1 1.5 1.5v7.2a1.5 1.5 0 0 1-1.5 1.5H4.9a1.5 1.5 0 0 1-1.5-1.5V5.5Z"/></symbol>
+  <symbol id="i-image" viewBox="0 0 20 20"><rect x="3.2" y="4.2" width="13.6" height="11.6" rx="1.8"/><circle cx="7.4" cy="8.2" r="1.2"/><path d="m3.6 13.8 4-3.6 3 2.6 2.2-1.8 3.6 3"/></symbol>
+  <symbol id="i-shuffle" viewBox="0 0 20 20"><path d="M3.5 6.4h2.8l6.4 7.2h3.6M13.8 11.2l2.5 2.4-2.5 2.4M3.5 13.6h2.8l1.6-1.8M11.6 7.8l1.1-1.4h3.6M13.8 4l2.5 2.4-2.5 2.4"/></symbol>
+  <symbol id="i-leaf" viewBox="0 0 20 20"><path d="M15.8 4.2C9.6 4.4 5.2 7.8 4.6 14.8c6.8-.4 10.6-4.4 11.2-10.6Z"/><path d="M4.6 14.8 11 8.8"/></symbol>
+  <symbol id="i-send" viewBox="0 0 20 20"><path d="M3.8 10 16.2 4l-3.4 12-3.6-4.4L3.8 10Z"/><path d="m9.2 11.6 7-7.6"/></symbol>
+</svg>
+
+<!-- Adaptive wallpaper is used on internal pages and the Start Page. -->
+<div id="wallpaper-bg" class="wallpaper-bg" aria-hidden="true"></div>
+<div id="wallpaper-scrim" class="wallpaper-scrim" aria-hidden="true"></div>
+
+<div id="app">
+
+  <!-- ── Row 1: Floating Pill Tab Strip ─────────────────────────── -->
+  <header id="titlebar">
+    <div class="tb-left">
+      <button class="brand-orb" id="brand" title="Selah — Start Page" aria-label="Selah">
+        <span class="brand-ring"></span>
+        <svg class="brand-cross" viewBox="0 0 20 20"><path d="M10 3.6v12.8M6.2 7.8h7.6"/></svg>
+      </button>
+      <span class="brand-name" aria-hidden="true">Selah</span>
+
+      <div class="workspaces" id="workspaces" role="group" aria-label="Workspaces"></div>
+    </div>
+
+    <div id="tabstrip" class="tabstrip" role="tablist" aria-label="Tabs"></div>
+
+    <button class="circle-btn newtab-btn" id="newtab-btn" title="New tab (Ctrl+T)" aria-label="New tab">
+      <svg class="i"><use href="#i-plus"/></svg>
+    </button>
+
+    <div class="tb-right">
+      <button class="circle-btn subtle-btn" id="btn-tab-search" title="Search tabs & history (Ctrl+L)" aria-label="Search tabs">
+        <svg class="i"><use href="#i-search"/></svg>
+      </button>
+      <div class="window-controls">
+        <button class="win-btn" id="win-min" title="Minimize" aria-label="Minimize"><svg class="i"><use href="#i-min"/></svg></button>
+        <button class="win-btn" id="win-max" title="Maximize" aria-label="Maximize"><svg class="i"><use href="#i-max"/></svg></button>
+        <button class="win-btn win-close" id="win-close" title="Close" aria-label="Close"><svg class="i"><use href="#i-close"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── Row 2: Unified Frosted Pill Omnibox Bar ────────────────── -->
+  <div id="toolbar">
+    <div class="omnibox-shell" id="address-wrap">
+      <div class="omni-nav">
+        <button class="omni-btn" id="nav-back" title="Back (Alt+Left)" aria-label="Back"><svg class="i"><use href="#i-back"/></svg></button>
+        <button class="omni-btn" id="nav-forward" title="Forward (Alt+Right)" aria-label="Forward"><svg class="i"><use href="#i-forward"/></svg></button>
+        <button class="omni-btn" id="nav-reload" title="Reload (Ctrl+R)" aria-label="Reload"><svg class="i"><use href="#i-reload"/></svg></button>
+        <button class="omni-btn" id="nav-home" title="Start Page (Alt+Home)" aria-label="Start Page"><svg class="i"><use href="#i-home"/></svg></button>
+      </div>
+
+      <button class="omni-shield" id="addr-shield" title="Selah Guard & Privacy">
+        <svg class="i"><use href="#i-shield"/></svg>
+      </button>
+      <button class="private-pill" id="private-pill" data-act="private-exit" title="Close private tabs and return to regular browsing" aria-label="Exit private browsing" hidden>
+        <svg class="i"><use href="#i-lock"/></svg> Private <span class="private-exit-label">Exit</span>
+      </button>
+
+      <input id="address" type="text" spellcheck="false" autocomplete="off" autocapitalize="off"
+             placeholder="Search or enter an address" aria-label="Address and search">
+
+      <div class="omni-actions">
+        <button class="omni-zoom" id="zoom-pill" hidden title="Reset zoom (Ctrl+0)">100%</button>
+        <button class="omni-btn" id="addr-star" title="Bookmark this page (Ctrl+D)" aria-label="Bookmark"><svg class="i"><use href="#i-star"/></svg></button>
+        <div class="pinned-exts" id="pinned-exts"></div>
+        <button class="omni-btn" id="btn-extensions" title="Extensions" aria-label="Extensions">
+          <svg class="i"><use href="#i-puzzle"/></svg>
+        </button>
+        <button class="omni-btn" id="btn-customize" title="Easy Setup & Customize" aria-label="Customize browser">
+          <svg class="i"><use href="#i-sliders"/></svg>
+        </button>
+        <button class="omni-btn" id="btn-menu" title="Menu" aria-label="Browser menu">
+          <svg class="i"><use href="#i-more"/></svg>
+        </button>
+      </div>
+
+      <div class="suggestions" id="suggestions" hidden></div>
+    </div>
+  </div>
+
+  <!-- ── Optional Bookmarks Bar ─────────────────────────────────── -->
+  <div id="bookmarksbar" class="bookmarksbar" hidden></div>
+
+  <!-- ── Main Workspace Shell (Floating Left Rail + Viewport) ───── -->
+  <div id="stage">
+
+    <!-- Browser navigation and optional tools -->
+    <nav id="left-rail" class="left-rail" aria-label="Sidebar">
+      <div class="rail-pill">
+        <button class="rail-btn" id="rail-home" data-rail="home" title="Start Page">
+          <svg class="i"><use href="#i-grid"/></svg>
+        </button>
+        <button class="rail-btn" id="rail-news" data-rail="news" title="News & Faith Feed">
+          <svg class="i"><use href="#i-news"/></svg>
+        </button>
+        <button class="rail-btn" id="rail-bookmarks" data-rail="bookmarks" title="Bookmarks">
+          <svg class="i"><use href="#i-star"/></svg>
+        </button>
+        <button class="rail-btn" id="rail-extensions" data-rail="extensions" title="Extensions">
+          <svg class="i"><use href="#i-puzzle"/></svg>
+        </button>
+      </div>
+
+      <div class="rail-pill">
+        <button class="rail-btn has-meter" id="rail-break" data-rail="break" title="Take a Break — Breath Prayer & Reset (Ctrl+K)">
+          <svg class="i"><use href="#i-break"/></svg>
+          <span class="break-meter" id="break-meter" aria-hidden="true"><i></i><i></i><i></i></span>
+        </button>
+        <button class="rail-btn" id="rail-boosts" data-rail="boosts" title="Soundscapes & Focus Boosts">
+          <svg class="i"><use href="#i-waves"/></svg>
+          <span class="eq-bars" id="eq-bars" hidden aria-hidden="true"><i></i><i></i><i></i></span>
+        </button>
+        <button class="rail-btn" id="rail-today" data-rail="today" title="Daily Scripture & Life Advice">
+          <svg class="i"><use href="#i-verse"/></svg>
+        </button>
+        <button class="rail-btn" id="rail-counsel" data-rail="counsel" title="Selah Counsel — private, on-device advice">
+          <svg class="i"><use href="#i-leaf"/></svg>
+        </button>
+        <button class="rail-btn" id="rail-guard" data-rail="guard" title="Pure Web Guard">
+          <svg class="i"><use href="#i-shield"/></svg>
+        </button>
+        <div class="rail-sep"></div>
+        <button class="rail-btn" id="rail-history" data-rail="history" title="History (Ctrl+H)">
+          <svg class="i"><use href="#i-history"/></svg>
+        </button>
+        <button class="rail-btn" id="rail-downloads" data-rail="downloads" title="Downloads (Ctrl+J)">
+          <svg class="i"><use href="#i-download"/></svg>
+        </button>
+        <button class="rail-btn" id="rail-customize" data-rail="customize" title="Easy Setup & Customization">
+          <svg class="i"><use href="#i-settings"/></svg>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Left-rail floating frosted popover (Take a Break / Soundscapes / Guard) -->
+    <aside id="rail-popover" class="rail-popover" hidden></aside>
+
+    <!-- Browser Viewport -->
+    <main id="viewport">
+      <div class="internal-scroll" id="internal-scroll">
+        <section class="page" id="page-newtab" hidden></section>
+        <section class="page" id="page-news" hidden></section>
+        <section class="page" id="page-extensions" hidden></section>
+        <section class="page" id="page-today" hidden></section>
+        <section class="page" id="page-counsel" hidden></section>
+        <section class="page" id="page-reader" hidden></section>
+        <section class="page" id="page-blocked" hidden></section>
+        <section class="page" id="page-settings" hidden></section>
+        <section class="page" id="page-about" hidden></section>
+        <section class="page" id="page-error" hidden></section>
+        <section class="page" id="page-loading" hidden></section>
+      </div>
+    </main>
+
+    <!-- Right-docked Easy Setup / Bookmarks / History / Downloads / Extensions Drawer -->
+    <aside id="panel" class="panel" hidden>
+      <div class="panel-head">
+        <h2 id="panel-title">Easy Setup</h2>
+        <button class="omni-btn" id="panel-close" aria-label="Close panel"><svg class="i"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="panel-tabs" id="panel-tabs">
+        <button data-panel="customize" class="active">Customize</button>
+        <button data-panel="extensions">Extensions</button>
+        <button data-panel="bookmarks">Bookmarks</button>
+        <button data-panel="history">History</button>
+        <button data-panel="downloads">Downloads</button>
+      </div>
+      <div class="panel-body" id="panel-body"></div>
+    </aside>
+
+  </div>
+
+  <!-- ── Floating Overlays ──────────────────────────────────────── -->
+  <div id="findbar" class="findbar" hidden>
+    <svg class="i find-icon"><use href="#i-search"/></svg>
+    <input id="find-input" type="text" placeholder="Find on page" spellcheck="false" aria-label="Find on page">
+    <span id="find-count" class="find-count"></span>
+    <button class="omni-btn" id="find-prev" title="Previous (Shift+Enter)"><svg class="i"><use href="#i-back"/></svg></button>
+    <button class="omni-btn" id="find-next" title="Next (Enter)"><svg class="i"><use href="#i-forward"/></svg></button>
+    <button class="omni-btn" id="find-close" title="Close (Esc)"><svg class="i"><use href="#i-close"/></svg></button>
+  </div>
+
+  <div id="menu" class="menu" hidden></div>
+
+  <!-- Modal for Add Speed Dial shortcut / News Reader -->
+  <div id="modal-backdrop" class="modal-backdrop" hidden>
+    <div id="modal-card" class="modal-card" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <!-- Guided Break / Breathing & Prayer Fullscreen Overlay -->
+  <div id="pause" class="pause" hidden>
+    <div class="pause-inner">
+      <div class="pause-pill" id="pause-badge">Breath Prayer</div>
+      <div class="breath-stage">
+        <div class="breath-ring r1"></div>
+        <div class="breath-ring r2"></div>
+        <div class="breath-orb" id="breath-orb">
+          <div class="breath-phase" id="breath-phase">Inhale</div>
+          <div class="breath-count" id="breath-count">4</div>
+        </div>
+      </div>
+      <div class="pause-line" id="pause-line">“The LORD is my shepherd…”</div>
+      <div class="pause-clock" id="pause-clock">03:00</div>
+      <blockquote class="pause-verse" id="pause-verse"></blockquote>
+      <div class="pause-ref" id="pause-ref"></div>
+      <div class="pause-steps" id="pause-steps" hidden></div>
+      <div class="pause-actions">
+        <button class="glass-btn" id="pause-end">Return to browsing</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="hover-url" class="hover-url" hidden></div>
+  <div id="tab-ctx" class="menu tab-ctx" hidden></div>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <input type="file" id="wallpaper-file-input" accept="image/*" hidden>
+  <input type="file" id="bookmark-file-input" accept=".html,.htm,text/html" hidden>
+</div>
+
+<script src="../shared/content.js"></script>
+<script src="../shared/guard.js"></script>
+<script src="../shared/browser-data.js"></script>
+<script src="../shared/bookmarks.js"></script>
+<script src="../shared/counsel.js"></script>
+<script src="assets/wallpapers.js"></script>
+<script src="soundscapes.js"></script>
+<script src="demo.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

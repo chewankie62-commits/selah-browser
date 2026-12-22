@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <style name="SelahTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+    <item name="android:statusBarColor">#355c49</item>
+    <item name="android:windowBackground">#f4f3ed</item>
+    <item name="android:colorPrimary">#355c49</item>
+    <item name="android:colorPrimaryDark">#263f33</item>
+    <item name="android:colorAccent">#355c49</item>
+  </style>
+</resources>

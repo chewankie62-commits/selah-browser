@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Selah is a free, no-account Chromium browser with an on-device counselor that answers with the King James Bible, a content Guard you can inspect, and no telemetry.">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#faf9f5">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#161a17">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<meta property="og:title" content="Selah — a browser built around the pause">
+<meta property="og:description" content="Free, no-account Chromium browser with an on-device counselor, a Guard you can read line by line, and no telemetry. Windows, macOS, Linux, Android.">
+<meta property="og:image" content="https://selah-browser.vercel.app/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://selah-browser.vercel.app/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Selah — a browser built around the pause">
+<meta name="twitter:description" content="Free, no-account Chromium browser with an on-device counselor, a readable Guard, and no telemetry.">
+<meta name="twitter:image" content="https://selah-browser.vercel.app/og-image.png">
+<title>Selah — a free Chromium browser with on-device guardrails</title>
+<style>
+  :root {
+    --paper: #faf9f5;
+    --ink: #22211d;
+    --body: #45443e;
+    --muted: #8a887c;
+    --line: #e6e3d8;
+    --green: #2c5544;
+    --green-ink: #1e3d30;
+    --note-bg: #f4f2ea;
+    --btn-bg: #1e3d30;
+    --btn-bg-hover: #163025;
+    --btn-ink: #f6f5ef;
+    --serif: Georgia, 'Times New Roman', serif;
+    --sans: -apple-system, 'Segoe UI', Roboto, Inter, system-ui, sans-serif;
+    --mono: ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--paper); color: var(--body);
+    font: 16.5px/1.65 var(--sans);
+  }
+  a { color: var(--green); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  a:hover { color: var(--green-ink); }
+  .page { max-width: 880px; margin: 0 auto; padding: 0 22px; }
+
+  header.masthead {
+    display: flex; align-items: baseline; gap: 28px;
+    padding: 26px 0 20px; border-bottom: 2px solid var(--ink);
+  }
+  .wordmark { display: inline-flex; align-items: center; gap: 8px;  font: 700 22px var(--serif); color: var(--ink); text-decoration: none; letter-spacing: -.01em; }
+  .wordmark span { color: var(--green); }
+  .wordmark-mark { width: 19px; height: 19px; color: var(--green); flex: none; }
+  nav.mast { display: flex; gap: 20px; font-size: 13.5px; }
+  nav.mast a { color: var(--body); text-decoration: none; }
+  nav.mast a:hover { text-decoration: underline; }
+  .mast-ver { margin-left: auto; font: 12.5px var(--mono); color: var(--muted); }
+
+  .hero { padding: 46px 0 34px; }
+  .hero h1 {
+    margin: 0 0 18px; font: 400 34px/1.25 var(--serif);
+    color: var(--ink); letter-spacing: -.01em; max-width: 720px;
+  }
+  .hero h1 b { font-weight: 700; }
+  .hero p.lede { margin: 0 0 26px; max-width: 680px; font-size: 17.5px; line-height: 1.7; }
+  .actions { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  .btn {
+    display: inline-block; background: var(--btn-bg); color: var(--btn-ink);
+    font: 600 14.5px var(--sans); padding: 12px 20px; border-radius: 4px;
+    text-decoration: none;
+  }
+  .btn:hover { background: var(--btn-bg-hover); }
+  .actions .quiet { font-size: 13.5px; }
+
+  figure.shot { margin: 34px 0 0; }
+  figure.shot img { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: 4px; }
+  figure.shot figcaption { font-size: 13px; color: var(--muted); padding: 8px 2px 0; }
+
+  dl.facts { margin: 40px 0 0; border-top: 1px solid var(--line); }
+  dl.facts > div { display: grid; grid-template-columns: 150px 1fr; gap: 18px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+  dl.facts dt { font: 600 13px/1.7 var(--sans); color: var(--ink); letter-spacing: .01em; }
+  dl.facts dd { margin: 0; font-size: 14.5px; line-height: 1.6; }
+
+  section { padding: 44px 0 10px; }
+  .sec-rule { border: 0; border-top: 2px solid var(--ink); margin: 0 0 26px; }
+  .kicker { font: 600 11.5px var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+  h2 { margin: 0 0 14px; font: 400 27px/1.3 var(--serif); color: var(--ink); }
+  section > p, .prose p { max-width: 700px; margin: 0 0 14px; }
+  ul.plain { margin: 0 0 14px; padding-left: 22px; max-width: 700px; }
+  ul.plain li { margin: 7px 0; }
+  ul.plain li::marker { color: var(--green); }
+
+  .note {
+    max-width: 700px; margin: 18px 0 0; padding: 14px 18px;
+    border: 1px solid var(--line); border-left: 3px solid var(--green);
+    background: var(--note-bg); font-size: 14px; line-height: 1.65; border-radius: 0 4px 4px 0;
+  }
+
+  table.levels { border-collapse: collapse; width: 100%; max-width: 700px; margin: 18px 0 0; font-size: 14.5px; }
+  table.levels th { text-align: left; font: 600 12px var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 8px 14px 8px 0; border-bottom: 1px solid var(--ink); }
+  table.levels td { padding: 10px 14px 10px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  table.levels td:first-child { font: 600 15px var(--serif); color: var(--ink); white-space: nowrap; }
+
+  .dl-wrap { overflow-x: auto; }
+  table.downloads { border-collapse: collapse; width: 100%; margin: 18px 0 6px; font-size: 13.5px; }
+  table.downloads th { text-align: left; font: 600 12px var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 8px 16px 8px 0; border-bottom: 1px solid var(--ink); }
+  table.downloads td { padding: 11px 16px 11px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  table.downloads td.fn a { font: 600 14px var(--sans); }
+  table.downloads td.sz { white-space: nowrap; color: var(--body); }
+  table.downloads code { font: 12px/1.5 var(--mono); color: var(--ink); overflow-wrap: anywhere; }
+
+  .qa { max-width: 700px; }
+  .qa h3 { margin: 22px 0 6px; font: 600 16.5px var(--serif); color: var(--ink); }
+  .qa p { margin: 0; }
+
+  footer { border-top: 1px solid var(--line); margin-top: 52px; padding: 24px 0 60px; font-size: 12.5px; color: var(--muted); line-height: 1.7; }
+  footer code { font: 11.5px var(--mono); }
+
+  @media (max-width: 640px) {
+    nav.mast { display: none; }
+    .hero h1 { font-size: 28px; }
+    dl.facts > div { grid-template-columns: 1fr; gap: 2px; }
+  }
+  ::selection { background: rgba(44, 85, 68, .22); }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #161a17;
+      --ink: #edf1ee;
+      --body: #c2cbc5;
+      --muted: #8f9c94;
+      --line: #2a332d;
+      --green: #86bb9f;
+      --green-ink: #a7d0ba;
+      --note-bg: #1e251f;
+      --btn-bg: #86bb9f;
+      --btn-bg-hover: #9bcab1;
+      --btn-ink: #14251d;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <header class="masthead">
+    <a class="wordmark" href="#top"><svg class="wordmark-mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="currentColor"/><rect x="10.25" y="9" width="4.2" height="14" rx="2.1" fill="#faf9f5"/><rect x="17.55" y="9" width="4.2" height="14" rx="2.1" fill="#faf9f5"/></svg>Selah<span>.</span></a>
+    <nav class="mast" aria-label="Sections">
+      <a href="#counsel">Counsel</a>
+      <a href="#guard">Guard</a>
+      <a href="#download">Download</a>
+      <a href="#questions">Questions</a>
+    </nav>
+    <span class="mast-ver">v2.1.0 · project preview</span>
+  </header>
+
+  <main id="top">
+
+    <div class="hero">
+      <h1>A browser built around <b>the pause</b>.</h1>
+      <p class="lede">Selah gives the web back one thing it took from you: a beat to breathe. A page the Guard holds back arrives with a verse and a breath — not a lecture. A break reminder buys you three minutes of stillness when you have been going too long. And when you type what you are carrying, the on-device counselor answers with the King James Bible without sending a word to any server. All of it on the current Chromium engine — free, no account, no telemetry. Turn every faith feature off and the pause stays, in a solid everyday browser.</p>
+      <div class="actions">
+        <a class="btn" id="hero-download" href="#download">Download for Windows</a>
+        <a class="quiet" href="#download">All files &amp; SHA-256 checksums ↓</a>
+      </div>
+
+      <figure class="shot">
+        <img src="data:image/webp;base64,__HERO_B64__" alt="The Selah start page: tab strip with workspaces, verse of the day over a mountain photograph, search bar, and speed-dial tiles" width="1280" height="828">
+        <figcaption>The actual start page. Workspaces on the tab strip, the verse of the day, Guard status at a glance — and nothing phoning home.</figcaption>
+      </figure>
+
+      <dl class="facts">
+        <div><dt>Engine</dt><dd>Chromium 156 — current stable rendering engine</dd></div>
+        <div><dt>Platforms</dt><dd>Windows 10/11 · macOS (Intel &amp; Apple silicon) · Linux x64 · Android 7+</dd></div>
+        <div><dt>Price</dt><dd>Free. No account, no subscription, no paid tier.</dd></div>
+        <div><dt>Telemetry</dt><dd>None. No analytics, no crash uploader, no sync server, no account system.</dd></div>
+        <div><dt>The Guard</dt><dd>311 domains across 7 categories, three strictness levels, forced safe search, optional PIN lock</dd></div>
+        <div><dt>Counsel</dt><dd>182 verses, 72 pieces of advice, 21 topics — bundled in the app, works with the network unplugged</dd></div>
+      </dl>
+    </div>
+
+    <section id="browser">
+      <hr class="sec-rule">
+      <p class="kicker">01 · The browser</p>
+      <h2>The ordinary things come first.</h2>
+      <p>Because they are what you touch a hundred times a day. Selah keeps the standard browser grammar — tabs, address bar, history, bookmarks — and adds a few considered things:</p>
+      <ul class="plain">
+        <li>Tabs with drag-to-reorder, middle-click close, and recovery after a crash</li>
+        <li>Workspaces: keep study, family, and side projects in separate tab sets</li>
+        <li>Private tabs in an in-memory session, wiped when closed — described honestly, including who can still see the connection</li>
+        <li>Bookmark import and export in the standard HTML format Chrome, Edge, and Firefox use — no lock-in</li>
+        <li>Reader view, find-in-page, and printing that just work</li>
+        <li>Parallel-connection downloads with live speed, and a warning before dangerous file types</li>
+        <li>Break reminders: a three-bar meter fades as you go without pause</li>
+        <li>Light, dark, or ambient theme — ambient switches to dark automatically after 7 p.m.</li>
+      </ul>
+    </section>
+
+    <section id="counsel">
+      <hr class="sec-rule">
+      <p class="kicker">02 · Counsel</p>
+      <h2>An advisor that works offline.</h2>
+      <p>Type what you are carrying — <em>“I keep looking at things I shouldn't,”</em> <em>“I can't stop betting,”</em> <em>“I'm furious at my brother.”</em> Counsel matches your words against 21 local topics (purity, anger, anxiety, drinking, gambling, lying, laziness, pride, forgiveness and more) and answers with a King James verse, plain advice, and two or three concrete steps.</p>
+      <p>There is no server. The counselor runs from a list bundled inside the app and works with the network cable unplugged — which is also why it never asks you to sign in.</p>
+
+      <figure class="shot">
+        <img src="data:image/webp;base64,__COUNSEL_B64__" alt="A Counsel conversation: the user describes a struggle, and the reply quotes 2 Timothy 2:22 with concrete next steps" width="960" height="998">
+        <figcaption>A real conversation at <code>selah://counsel</code>. The reply quotes 2 Timothy 2:22 and gives the next step out loud.</figcaption>
+      </figure>
+
+      <div class="note">
+        Honest limits: not a person, not a pastor, not a therapist — for real weight it points you to real people. If your words suggest a crisis, it stops and shows the 988 Suicide &amp; Crisis Lifeline (US) and local emergency guidance instead of ordinary advice.
+      </div>
+    </section>
+
+    <section id="guard">
+      <hr class="sec-rule">
+      <p class="kicker">03 · The Guard</p>
+      <h2>A fence, not a promise.</h2>
+      <p>When a request heads for a domain on the block list, Selah pauses it with a verse and a breath — not a lecture. The list covers 311 domains in seven categories: adult content, gambling, the occult, intoxicants, hatred, piracy, and scams. Safe search is forced on at search engines that support it, and tracking requests are dropped quietly.</p>
+
+      <table class="levels">
+        <tr><th>Level</th><th>What it blocks</th></tr>
+        <tr><td>Light</td><td>Adult content and hatred. Everything else passes.</td></tr>
+        <tr><td>Balanced <span style="color:var(--muted);font:400 13px var(--sans)">(default)</span></td><td>Adds gambling, the occult, and intoxicants. Trackers blocked silently.</td></tr>
+        <tr><td>Strict</td><td>Adds piracy and fraud schemes. For shared and family machines.</td></tr>
+      </table>
+
+      <div class="note">
+        What the Guard cannot do: it checks hostnames and URL patterns on your device, so it does not read page content, cannot catch a domain it has never seen, and is not a malware scanner. Guard settings and the one-time bypass sit behind an optional local PIN. Pair it with conversation — that honesty is the feature.
+      </div>
+    </section>
+
+    <section id="download">
+      <hr class="sec-rule">
+      <p class="kicker">04 · Download</p>
+      <h2>Free. No account. Yours to keep.</h2>
+      <p>Version 2.1.0 is a project preview. Each file below links to the project’s GitHub release, with its real size and SHA-256 hash printed here so you can verify what you downloaded against what was built. On Windows: <code>certutil -hashfile FILE SHA256</code>. On macOS or Linux: <code>shasum -a 256 FILE</code>.</p>
+
+      <div class="note" style="margin-bottom:16px">Build freshness, stated plainly: the Linux AppImage and the Android APK are the <strong>December 22 builds</strong> and carry every fix described on this page. The Windows files are December 21 builds (before the first-run choices, the update check, and the spellcheck leak fix). The macOS files are December 20 builds (before the crisis-detection rewrite). None of the older files phone home beyond what their build date’s code did — but only the December 22 files match the privacy claims on this page. Rebuilds for Windows and macOS are pending.</div>
+
+      <div class="dl-wrap">
+        <table class="downloads">
+          <tr><th>File</th><th>Size</th><th>SHA-256</th></tr>
+          <tr><td class="fn"><a href="https://github.com/chewankie62-commits/selah-browser/releases/latest/download/Selah-Setup-2.1.0.exe">Selah-Setup-2.1.0.exe</a></td><td class="sz">115.5 MB</td><td><code>b56b157aaaa14e651446c5e119f6dd3543549e9d777c65d2db45b6d6cc7518c4</code></td></tr>
+          <tr><td class="fn"><a href="https://github.com/chewankie62-commits/selah-browser/releases/latest/download/Selah-Portable-2.1.0.exe">Selah-Portable-2.1.0.exe</a></td><td class="sz">105.0 MB</td><td><code>07ef4b24b0a63e1f9e5d052b17f5d88bac5e9756ccb04bfa4737358f68b475c9</code></td></tr>
+          <tr><td class="fn"><a href="https://github.com/chewankie62-commits/selah-browser/releases/latest/download/Selah-2.1.0.apk">Selah-2.1.0.apk</a></td><td class="sz">57 KB</td><td><code>a77d4f21016befb8bd9507135a91a55fea1dc2f0afbb975ddaea4e9e07a5d10e</code></td></tr>
+          <tr><td class="fn"><a href="https://github.com/chewankie62-commits/selah-browser/releases/latest/download/Selah-2.1.0-Linux-x86_64.AppImage">Selah-2.1.0-Linux-x86_64.AppImage</a></td><td class="sz">96.7 MB</td><td><code>197ec235529782ef899e630f7749f952768031bab33859456a3bb9eef8588bf5</code></td></tr>
+          <tr><td class="fn"><a href="https://github.com/chewankie62-commits/selah-browser/releases/latest/download/Selah-2.1.0-macOS-arm64.zip">Selah-2.1.0-macOS-arm64.zip</a></td><td class="sz">112.2 MB</td><td><code>29b69a432ff703b6ef21e8e3c437dbd327b81a0f1cf366911c2db017bea98884</code></td></tr>
+          <tr><td class="fn"><a href="https://github.com/chewankie62-commits/selah-browser/releases/latest/download/Selah-2.1.0-macOS-x64.zip">Selah-2.1.0-macOS-x64.zip</a></td><td class="sz">116.2 MB</td><td><code>139b62a2b03657135db2b1ed54e60e5e0879902e7736d4b7b6fa8d0a4f62c7e6</code></td></tr>
+        </table>
+      </div>
+
+      <p style="font-size:13.5px;color:var(--muted);max-width:700px;">Android vs the desktop, honestly: the APK is a single-window browser on the system WebView. It keeps the verse-of-the-day home, the domain Guard on every request (same 311-domain list), safe search on DuckDuckGo, Bing, Google, and Brave, and system-managed downloads. It does not have tabs, workspaces, private tabs, history or bookmark panels, the Counsel advisor, break reminders, soundscapes, extensions, the PIN lock, or Guard settings — the Guard there is one fixed list, always on. It also makes no automatic requests of its own (not even an update check). The Android source is in the project repository.</p>
+
+      <p style="font-size:13.5px;color:var(--muted);max-width:700px;">Windows will warn about the installer until it has seen enough downloads — the hash above is the source of truth. The macOS zips are unsigned: right-click, choose Open, the first time.</p>
+    </section>
+
+    <section id="questions">
+      <hr class="sec-rule">
+      <p class="kicker">05 · Questions</p>
+      <h2>Straight answers.</h2>
+      <div class="qa">
+        <h3>Is it really free? Where's the catch?</h3>
+        <p>Free, no account, no subscription. Selah makes money from nothing and collects nothing. The tradeoff is honest: there is no cloud sync, so you back up your own bookmarks.</p>
+
+        <h3>Does the AI send my words anywhere?</h3>
+        <p>No. Counsel is a rules-based advisor bundled inside the app; it matches what you write against local topics and answers with Scripture and practical steps. It works with the network cable unplugged — that is the point.</p>
+
+<h3>What does Selah ever connect to?</h3>
+        <p>Exactly one automatic request: at most once a day, Selah asks GitHub's releases page whether a newer build exists — no account, no identifiers, and you can turn it off in Settings. The news feed is opt-in (off by default) and, when you enable it, fetches publisher RSS feeds directly. Turn both off and launching Selah makes zero network requests. The full inventory is in PRIVACY.md, verified by a traffic capture.</p>
+
+        <h3>Can the Guard be turned off by my teenager?</h3>
+        <p>Not silently. Guard settings sit behind an optional PIN lock, the one-time bypass button disappears when locked, and protection add-ons can't be disabled while the lock is on. It is friction and accountability, not a jail.</p>
+
+        <h3>How is this different from Chrome or Edge?</h3>
+        <p>The same Chromium rendering core. Selah adds the on-device Guard and Counsel, workspaces, and a strict no-telemetry policy — and removes the account push, the ad platform, and usage reporting.</p>
+
+        <h3>Why is there no iPhone version?</h3>
+        <p>Apple requires every iOS browser to use Apple's WebKit engine and be built with Xcode on a Mac. Chromium-based browsers legally cannot ship on iOS. Selah exists on Windows, macOS, Linux, and Android.</p>
+
+        <h3>Can I install Chrome extensions?</h3>
+        <p>Partly. Selah loads unpacked extension folders with a permission review, but Electron supports a subset of Chrome's extension APIs, so some store extensions won't work. We won't pretend otherwise.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>Selah is an independent project preview, not affiliated with Google, Microsoft, Mozilla, Brave, or Opera. “Selah” is a working title and has not been trademark-cleared. Scripture quotations: King James Version (public domain). Downloads are hosted at <code>github.com/chewankie62-commits/selah-browser</code>.</p>
+  </footer>
+
+</div>
+
+<script>
+  const RELEASE_BASE = 'https://github.com/chewankie62-commits/selah-browser/releases/latest/download/';
+  (function () {
+    const ua = navigator.userAgent;
+    let file = 'Selah-Setup-2.1.0.exe', label = 'for Windows';
+    if (/Android/i.test(ua)) { file = 'Selah-2.1.0.apk'; label = 'for Android'; }
+    else if (/iPhone|iPad|iPod/i.test(ua)) { file = null; label = null; }
+    else if (/Macintosh|Mac OS X/i.test(ua)) { file = 'Selah-2.1.0-macOS-arm64.zip'; label = 'for macOS'; }
+    else if (/Linux|X11/i.test(ua)) { file = 'Selah-2.1.0-Linux-x86_64.AppImage'; label = 'for Linux'; }
+    const el = document.getElementById('hero-download');
+    if (!el) return;
+    if (!file) { el.textContent = 'See all downloads'; el.href = '#download'; return; }
+    el.href = RELEASE_BASE + file;
+    el.textContent = 'Download ' + label;
+  })();
+</script>
+</body>
+</html>

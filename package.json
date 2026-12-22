@@ -1,0 +1,105 @@
+{
+  "name": "selah-browser",
+  "version": "2.1.0",
+  "description": "Selah Browser — a clear, privacy-minded Chromium browser with optional Scripture, focus, and content guardrails.",
+  "main": "electron/main.js",
+  "author": "Selah Browser Project",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "check": "node scripts/check.js",
+    "test:integration": "node scripts/test-all.js",
+    "test:ui": "node scripts/test-ui.js",
+    "build:win": "bash scripts/build-windows.sh",
+    "build:win:dir": "electron-builder --win --x64 --dir",
+    "dist": "bash scripts/build-windows.sh"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "resedit": "^3.1.1"
+  },
+  "build": {
+    "appId": "app.selah.browser",
+    "productName": "Selah",
+    "copyright": "Copyright © 2026 Selah Browser Project",
+    "artifactName": "Selah-Setup-${version}.${ext}",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "afterPack": "scripts/after-pack.js",
+    "files": [
+      "electron/**/*",
+      "renderer/**/*",
+      "shared/**/*",
+      "package.json"
+    ],
+    "extraMetadata": {
+      "main": "electron/main.js"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "requestedExecutionLevel": "asInvoker",
+      "signAndEditExecutable": false
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "zip",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "category": "public.app-category.productivity",
+      "artifactName": "Selah-${version}-macOS-${arch}.${ext}",
+      "identity": null
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "icon": "build/icon.png",
+      "category": "Network;WebBrowser",
+      "artifactName": "Selah-${version}-Linux-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Selah",
+      "language": "1033",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico",
+      "deleteAppDataOnUninstall": false,
+      "script": "build/installer.nsi"
+    },
+    "portable": {
+      "artifactName": "Selah-Portable-${version}.${ext}"
+    },
+    "compression": "maximum",
+    "asar": true
+  }
+}

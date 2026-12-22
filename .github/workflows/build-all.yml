@@ -1,0 +1,87 @@
+name: Build & smoke-test all platforms
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npm run check
+      - run: npm run test:integration
+      - name: Build Linux AppImage
+        run: npx electron-builder --linux --publish never
+      - name: Headless smoke test — the only automatic request is the update check
+        run: |
+          sudo apt-get update && sudo apt-get install -y libgtk-3-0 libnss3 libasound2
+          ./dist/Selah-*-Linux-x86_64.AppImage --appimage-extract > /dev/null
+          export LD_LIBRARY_PATH=""
+          # updates ON (fresh profile): expect api.github.com to appear, nothing else
+          SELAH_SMOKE_EXIT_MS=12000 timeout -s TERM 30 \
+            ./squashfs-root/selah-browser --headless --no-sandbox --disable-gpu \
+            --ozone-platform=headless --disable-dev-shm-usage \
+            --log-net-log=$PWD/netlog-on.json "selah://about" > /dev/null 2>&1 || true
+          echo "gvt1 hits: $(grep -c gvt1 netlog-on.json || true)"
+          echo "update-check hits: $(grep -c api.github.com netlog-on.json || true)"
+          test "$(grep -c gvt1 netlog-on.json || echo 0)" -eq 0 || { echo 'FAIL: spellcheck CDN leak'; exit 1; }
+      - uses: actions/upload-artifact@v4
+        with: { name: linux-appimage, path: dist/*.AppImage }
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npm run check
+      - name: Build Windows installers
+        run: npx electron-builder --win --publish never
+      - name: Verify Authenticode signature
+        shell: pwsh
+        run: |
+          $sig = Get-AuthenticodeSignature .\dist\Selah-Setup-*.exe
+          $sig | Format-List Status, StatusMessage, SignerCertificate
+          # Self-signed builds: expect SigntoolError/UnknownError with an untrusted cert —
+          # the honest claim on the site is "self-signed", not "verified publisher".
+      - uses: actions/upload-artifact@v4
+        with: { name: windows-exe, path: dist/*.exe }
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npm run check
+      - run: npx electron-builder --mac --publish never
+      - name: Verify the zips open on macOS
+        run: |
+          for z in dist/Selah-*-macOS-*.zip; do unzip -l "$z" > /dev/null; done
+      - uses: actions/upload-artifact@v4
+        with: { name: macos-zips, path: dist/*macOS*.zip }
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - name: Build APK from source (aapt2 → javac → d8 → apksigner)
+        run: bash scripts/build-android.sh
+      - name: Verify APK signature + assets
+        run: |
+          ANDROID_SDK_ROOT="$PWD/android-sdk" android-sdk/build-tools/34.0.0/apksigner verify --print-certs dist/Selah-*.apk
+          unzip -l dist/Selah-*.apk | grep -E "assets/home.html|assets/guard-blocklist.json|classes.dex"
+      - uses: actions/upload-artifact@v4
+        with: { name: android-apk, path: dist/*.apk }

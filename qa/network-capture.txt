@@ -1,0 +1,35 @@
+SCENARIO A — launch with shipped defaults (news feed opt-in = off)
+  total requests: 11 | external: 0 | /api/news: 0
+    /renderer/index.html
+    /renderer/styles.css
+    /shared/content.js
+    /shared/guard.js
+    /shared/browser-data.js
+    /shared/bookmarks.js
+    /shared/counsel.js
+    /renderer/soundscapes.js
+    /renderer/demo.js
+    /renderer/app.js
+    /renderer/assets/wall-valley.jpg
+  VERDICT: PASS — every request stayed local; the news feed made no call
+
+SCENARIO B — news feed opted in (feed list redirected to the local capture sink)
+  /api/news calls from the interface: 1
+  publisher-feed requests captured by the sink: 3
+    2026-12-21T16:36:10.676Z GET /feed/alpha.xml UA=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 SelahBrowser/2.0
+    2026-12-21T16:36:10.685Z GET /feed/beta.xml UA=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 SelahBrowser/2.0
+    2026-12-21T16:36:10.689Z GET /feed/gamma.xml UA=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 SelahBrowser/2.0
+  VERDICT: PASS — opted-in feed fetches once per view, one request per configured feed
+
+SCENARIO C — the update-check endpoint, live, with the app’s exact headers
+  GET https://api.github.com/repos/chewankie62-commits/selah-browser/releases/latest
+  status: 404 (404 = no release published yet; the notice stays silent by design)
+  body head: {"message":"Not Found","documentation_url":"https://docs.github.com/rest/release
+  VERDICT: PASS — endpoint reachable; 404 degrades to a silent no-update state
+
+Electron main-process note: the desktop binary cannot start in this
+sandbox (no display libraries), so its side is verified by the
+scripts/check.js audit: https.get exists only inside fetchUrlText,
+whose only callers are fetchLiveNews (news, opt-in) and checkForUpdates
+(update, throttled + switch-gated). The sink capture above exercised
+the same fetch pipeline the app uses.
