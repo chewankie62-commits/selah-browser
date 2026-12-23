@@ -99,7 +99,18 @@
     "portable": {
       "artifactName": "Selah-Portable-${version}.${ext}"
     },
-    "compression": "maximum",
-    "asar": true
+    "compression": "normal",
+    "asar": true,
+    "publish": {
+      "provider": "github",
+      "owner": "chewankie62-commits",
+      "repo": "selah-browser"
+    }
+  },
+  "dependencies": {
+    "electron-updater": "^6.6.8"
+  },
+  "overrides": {
+    "semver": "7.8.6"
   }
 }

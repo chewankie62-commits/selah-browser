@@ -213,6 +213,14 @@ function httpStatus(url) {
   const sMuted = await api.invoke('tab:mute', { id: secondTabId });
   ok('tab audio mute state is toggleable', sMuted.tabs.find(t => t.id === secondTabId).muted === true);
 
+  /* Country picker: manual helpline choice is remembered locally. */
+  const sCountry = await api.invoke('settings:set', { patch: { crisisCountry: 'CM' } });
+  ok('manual crisis-country choice is remembered locally', sCountry.settings.crisisCountry === 'CM');
+  const sCountryOff = await api.invoke('settings:set', { patch: { crisisCountry: '' } });
+  ok('crisis country can return to auto (device language)', sCountryOff.settings.crisisCountry === '');
+  const aiStatus = await api.invoke('ai:status', {});
+  ok('cloud AI status reports disabled until the user opts in', aiStatus.configured === false && aiStatus.enabled === false);
+
   /* Install & exercise first-party add-ons */
   await api.invoke('extension:install', { id: 'reading-plan' });
   await api.invoke('extension:install', { id: 'accountability-log' });

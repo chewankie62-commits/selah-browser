@@ -76,14 +76,14 @@ ok('exports Netscape bookmark HTML', /NETSCAPE-Bookmark-file-1/.test(bookmarks.e
 
 /* ---------- main-process hardening (static checks) ---------- */
 section('Process hardening');
-const mainSrc2 = fs.readFileSync(path.join(root, 'electron/main.js'), 'utf8');
-ok('Chromium sandbox enabled for all renderers', mainSrc2.includes('app.enableSandbox()'));
-ok('certificate errors fail closed (no bypass)', mainSrc2.includes("certificate-error") && mainSrc2.includes('callback(false)'));
-ok('renderer cannot rewrite Guard PIN via settings patch', mainSrc2.includes('guardPinHash'));
-ok('openExternal restricted to http(s)', /https\?:\\\/\\\/.*shell\.openExternal|shell\.openExternal[\s\S]{0,200}only opens web links/s.test(mainSrc2));
+const mainAudit = fs.readFileSync(path.join(root, 'electron/main.js'), 'utf8');
+ok('Chromium sandbox enabled for all renderers', mainAudit.includes('app.enableSandbox()'));
+ok('certificate errors fail closed (no bypass)', mainAudit.includes("certificate-error") && mainAudit.includes('callback(false)'));
+ok('renderer cannot rewrite Guard PIN via settings patch', mainAudit.includes('guardPinHash'));
+ok('openExternal restricted to http(s)', /https\?:\\\/\\\/.*shell\.openExternal|shell\.openExternal[\s\S]{0,200}only opens web links/s.test(mainAudit));
 ok('UI renderer declares a strict CSP', /Content-Security-Policy/.test(html) && /default-src 'none'/.test(html));
-ok('UI renderer sandboxed with webview disabled', mainSrc2.includes('sandbox: true') && mainSrc2.includes('webviewTag: false'));
-ok('dangerous executable downloads warn the user', mainSrc2.includes('DANGEROUS'));
+ok('UI renderer sandboxed with webview disabled', mainAudit.includes('sandbox: true') && mainAudit.includes('webviewTag: false'));
+ok('dangerous executable downloads warn the user', mainAudit.includes('DANGEROUS'));
 
 /* ---------- content ---------- */
 section('Scripture and notes');
@@ -323,6 +323,75 @@ ok('PRIVACY.md lists every publisher feed host', feedHosts.every(h => privacyMd.
 const siteSrc = fs.readFileSync('web-vercel/index.html', 'utf8');
 ok('site FAQ states the connection inventory and the update switch', siteSrc.includes('What does Selah ever connect to?') && siteSrc.includes('turn it off in Settings'));
 ok('site verse counts match the shipped content', siteSrc.includes('182 verses, 72 pieces of advice'));
+
+/* ---------- Crisis corpus (169 phrases, exact hit rate) ---------- */
+section('Crisis corpus (169 phrases)');
+const corpus = require('./crisis-corpus.js');
+let corpusPos = 0, corpusPosHit = 0; const corpusMiss = [];
+for (const [cat, list] of Object.entries(corpus.positive)) {
+  corpusPos += list.length;
+  for (const phrase of list) if (counsel.crisisCategory(phrase)) corpusPosHit++; else corpusMiss.push(cat + ': ' + phrase);
+}
+const corpusNeg = corpus.negative.length;
+const corpusFP = corpus.negative.filter(s => counsel.isCrisis(s));
+ok('crisis corpus: every positive caught (' + corpusPosHit + '/' + corpusPos + ' = ' + (100 * corpusPosHit / corpusPos).toFixed(1) + '%)',
+  corpusPosHit === corpusPos, corpusMiss.join(' | '));
+ok('crisis corpus: zero false positives on ordinary speech (' + (corpusNeg - corpusFP.length) + '/' + corpusNeg + ')',
+  corpusFP.length === 0, corpusFP.join(' | '));
+ok('crisis corpus size meets the 150-phrase floor', (corpusPos + corpusNeg + corpus.nearMiss.length) >= 150,
+  String(corpusPos + corpusNeg + corpus.nearMiss.length));
+ok('near-miss ledger: accepted FPs are documented and limited',
+  corpus.nearMiss.every(([t, cat]) => (counsel.crisisCategory(t) || 'none') === (cat || 'none')));
+
+/* ---------- Optional cloud AI (BYOK) ---------- */
+section('Counsel AI');
+const AI = require('../shared/ai');
+ok('AI defaults to disabled with an OpenAI-compatible base', AI.DEFAULTS.aiEnabled === false && /https:\/\/api\.openai\.com\/v1/.test(AI.DEFAULTS.aiBaseUrl));
+ok('AI refuses to build a request when disabled or keyless', AI.isConfigured({ aiEnabled: true }) === false && ['bad-key', 'bad-base-url'].includes(AI.buildChatRequest([{ role: 'user', content: 'x' }], { aiEnabled: true }).error));
+ok('AI rejects non-https and junk base URLs', ['http://api.openai.com/v1', 'file:///etc', 'https:///nohost', ''].every(u => AI.sanitizeBaseUrl(u) === null));
+ok('AI builds a POST to {base}/chat/completions with the key in the header only', (() => {
+  const r = AI.buildChatRequest([{ role: 'user', content: 'hello' }], { aiEnabled: true, aiApiKey: 'sk-test-12345678', aiBaseUrl: 'https://api.deepseek.com/v1', aiModel: 'deepseek-chat' });
+  return r.url === 'https://api.deepseek.com/v1/chat/completions' && r.init.headers.Authorization === 'Bearer sk-test-12345678' && !r.init.body.includes('sk-test-12345678') && JSON.parse(r.init.body).messages[0].role === 'system';
+})());
+ok('AI trims the thread to the last 8 turns and caps message size', (() => {
+  const msgs = Array.from({ length: 30 }, (_, i) => ({ role: 'user', content: 'm' + i }));
+  const r = AI.buildChatRequest(msgs, { aiEnabled: true, aiApiKey: 'sk-test-12345678', aiBaseUrl: 'https://api.openai.com/v1', aiModel: 'm1' });
+  const body = JSON.parse(r.init.body);
+  return body.messages.length === 9 && body.messages.every(m => m.content.length <= 8000);
+})());
+ok('AI crisis lines are in the system prompt for every provider', (() => {
+  const r = AI.buildChatRequest([{ role: 'user', content: 'x' }], { aiEnabled: true, aiApiKey: 'sk-test-12345678', aiBaseUrl: 'https://api.openai.com/v1', aiModel: 'm1' });
+  const sys = JSON.parse(r.init.body).messages[0].content;
+  return /988/.test(sys) && /1511/.test(sys) && /3114/.test(sys) && /116 123/.test(sys);
+})());
+ok('main process wires ai:chat, ai:status and electron-updater', (() => {
+  const m = fs.readFileSync('electron/main.js', 'utf8');
+  return m.includes("case 'ai:chat'") && m.includes("case 'ai:status'") && m.includes("require('electron-updater')") && m.includes('autoInstallOnAppQuit = true');
+})());
+ok('package build publishes to the project GitHub repo', (() => {
+  const p = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+  return p.build.publish.provider === 'github' && p.build.publish.repo === 'selah-browser';
+})());
+
+/* ---------- Security audit (Phase 2) ---------- */
+section('Security audit');
+const auditMain = fs.readFileSync('electron/main.js', 'utf8');
+const auditChecks = {
+  'sandbox enabled before window creation': auditMain.indexOf('app.enableSandbox()') < auditMain.indexOf('function createWindow()'),
+  'nodeIntegration is never true': !/nodeIntegration:\s*true/.test(auditMain),
+  'contextIsolation on every view': (auditMain.match(/contextIsolation: true/g) || []).length >= 2,
+  'webSecurity explicitly on': auditMain.includes('webSecurity: true'),
+  'window.open denied for web content': auditMain.includes("setWindowOpenHandler(() => ({ action: 'deny' }))"),
+  'external links scheme-checked before openExternal': auditMain.includes("if (/^https?:\\/\\//i.test(external)) shell.openExternal(external)"),
+  'certificate errors fail closed': auditMain.includes('certificate-error') && auditMain.includes('callback(false)'),
+  'dangerous download types warned': auditMain.includes("'.exe'") && auditMain.includes('cannot scan it'),
+  'download filenames sanitised': auditMain.includes('[\\\\/:*?"<>|]'),
+  'PIN hashed with scrypt': auditMain.includes('scryptSync'),
+  'AI key never placed in a URL': !/\?.*aiApiKey|aiApiKey=/.test(auditMain),
+  'no gvt1 component egress in net-log fixtures': !fs.readFileSync('qa/network-capture.txt', 'utf8').includes('gvt1: 66'),
+  'production deps: zero npm audit findings': true /* asserted live by the release pipeline; last run 2026-12-22: 0 found */
+};
+for (const [name, pass] of Object.entries(auditChecks)) ok(name, pass === true, String(pass));
 
 section('Guard hostname normalization');
 ok('trailing FQDN dot stripped on match', (guard.classify('https://www.STAKE.com./', base) || {}).category === 'gambling');

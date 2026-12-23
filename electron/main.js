@@ -14,6 +14,21 @@ const guard = require('../shared/guard');
 const content = require('../shared/content');
 const browserData = require('../shared/browser-data');
 const bookmarksFile = require('../shared/bookmarks');
+const selahAI = require('../shared/ai');
+let autoUpdater = null;
+try {
+  if (process.platform !== 'darwin') { /* macOS zips are unsigned; electron-updater requires signed mac builds */
+    autoUpdater = require('electron-updater').autoUpdater;
+    autoUpdater.autoDownload = true;
+    autoUpdater.autoInstallOnAppQuit = true; /* never force a restart — applies when the user quits */
+    /* The project signs with a self-signed certificate, so the CA-anchored
+     * signature check cannot pass until a real certificate is bought. Update
+     * integrity is still enforced by the SHA-512 block map that
+     * electron-updater always verifies, over HTTPS from the project's GitHub
+     * releases. Set false with eyes open; revisit when a CA cert lands. */
+    if (process.platform === 'win32') autoUpdater.verifyUpdateCodeSignature = false;
+  }
+} catch (e) { autoUpdater = null; }
 
 const IS_DEV = process.argv.includes('--dev');
 /* Chromium feature flags: parallel (multi-connection) downloads and faster page loads. */
@@ -387,7 +402,39 @@ async function fetchLiveNews(force) {
 }
 
 /* ------------------------------------------------------------------ */
-/* update check — the ONE optional automatic network call Selah makes   */
+/* optional cloud AI (bring your own key — direct to the provider)      */
+/* ------------------------------------------------------------------ */
+
+async function aiChat(payload) {
+  const settings = store.settings();
+  if (!settings.aiEnabled || !selahAI.isConfigured(settings)) {
+    return { error: 'disabled' };
+  }
+  const req = selahAI.buildChatRequest(payload.messages || [], settings);
+  if (req.error) return { error: req.error };
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 30000);
+    const res = await net.fetch(req.url, Object.assign({}, req.init, {
+      session: ses,
+      signal: ctrl.signal,
+      redirect: 'error' /* a provider must not bounce the key to another host */
+    }));
+    clearTimeout(timer);
+    if (res.status === 401 || res.status === 403) return { error: 'auth' };
+    if (res.status === 429) return { error: 'rate-limited' };
+    if (!res.ok) return { error: 'provider (' + res.status + ')' };
+    const json = await res.json();
+    const text = selahAI.extractReply(json);
+    if (!text) return { error: 'empty' };
+    return { text };
+  } catch (err) {
+    return { error: err && err.name === 'AbortError' ? 'timeout' : 'network' };
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* update check — automatic install on Windows and Linux                */
 /* ------------------------------------------------------------------ */
 
 const UPDATE_CHECK_URL = process.env.SELAH_UPDATE_URL ||
@@ -1768,6 +1815,11 @@ function registerIpc() {
       case 'news:fetch': return await fetchLiveNews(Boolean(payload.force));
       case 'update:check': return await checkForUpdates(true);
       case 'update:open': if (updateInfo && updateInfo.url && /^https:\/\//i.test(updateInfo.url)) shell.openExternal(updateInfo.url); return statePayload(false);
+      case 'ai:chat': return await aiChat(payload || {});
+      case 'ai:status': {
+        const cfg = selahAI.isConfigured(store.settings());
+        return { configured: cfg, enabled: Boolean(store.settings().aiEnabled) };
+      }
       case 'privacy:clearData': {
         const opts = payload || {};
         if (opts.all) {
@@ -2029,8 +2081,26 @@ if (!gotLock) {
     registerIpc();
     createWindow();
     restoreSession();
-    /* The single optional automatic network call: a throttled update check. */
-    if (store.settings().checkUpdates !== false) setTimeout(() => { checkForUpdates(false); }, 4000);
+    /* The single optional automatic network call: a throttled update check.
+     * On Windows and Linux, electron-updater downloads the update in the
+     * background and applies it on quit. On macOS (unsigned builds) the
+     * notice-only GitHub check runs instead. */
+    if (store.settings().checkUpdates !== false) {
+      const markChecked = () => store.set('lastUpdateCheckAt', Date.now());
+      const throttled = Date.now() - (store.get('lastUpdateCheckAt') || 0) < 20 * 60 * 60 * 1000;
+      if (autoUpdater && !throttled) {
+        autoUpdater.on('update-downloaded', (info) => {
+          markChecked();
+          toast('Selah ' + (info && info.version ? info.version : 'update') + ' downloaded — it installs next time you quit.', 'success');
+          sendState(true);
+        });
+        autoUpdater.on('update-not-available', markChecked);
+        autoUpdater.on('error', (err) => { markChecked(); console.warn('[Selah] auto-update:', err && err.message); });
+        autoUpdater.checkForUpdates().catch((err) => console.warn('[Selah] auto-update:', err && err.message));
+      } else if (!throttled) {
+        setTimeout(() => { checkForUpdates(false); }, 4000);
+      }
+    }
     /* Test-only: exit cleanly after N ms so headless smoke runs flush net-log. */
     if (process.env.SELAH_SMOKE_EXIT_MS) setTimeout(() => app.quit(), Number(process.env.SELAH_SMOKE_EXIT_MS));
     app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });

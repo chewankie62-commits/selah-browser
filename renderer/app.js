@@ -758,8 +758,14 @@
     if (msg.who === 'you') {
       return '<div class="c-msg you"><span>' + esc(msg.text) + '</span></div>';
     }
+    if (msg.cloudPending) {
+      return '<div class="c-msg counsel"><div class="c-opener" style="opacity:.6">' + esc(msg.text) + '</div></div>';
+    }
     const d = msg.data || {};
     let html = '<div class="c-msg counsel"><div class="c-opener">' + esc(msg.text) + '</div>';
+    if (d.cloud) {
+      html += '<div class="kicker" style="font-size:9.5px;margin-bottom:4px">Cloud AI · your key · not stored</div>';
+    }
     if (d.verse) {
       html += '<blockquote class="c-verse">“' + esc(d.verse.text) + '”</blockquote>' +
         '<div class="c-ref">' + esc(d.verse.ref) + ' · KJV</div>';
@@ -784,8 +790,15 @@
     return html;
   }
 
+  function counselMode() {
+    const s = S.settings || {};
+    if (s.faithMode === 'off' && !s.aiEnabled) return 'none';
+    return (s.aiEnabled && s.aiApiKey && s.aiBaseUrl) ? 'cloud' : 'ondevice';
+  }
+
   function renderCounselPage(t) {
     const prefill = counselPrefill(t);
+    const mode = counselMode();
     if (!counselThread.length) {
       if (prefill) {
         const data = C.reply(prefill, 0, { country: userCountry() });
@@ -795,19 +808,30 @@
       } else {
         counselThread.push({
           who: 'counsel',
-          text: 'I am Selah Counsel — a small, private advisor that lives inside this browser. Nothing you write leaves this device, because there is nothing to send it to. Tell me what you are carrying tonight, in your own words.',
+          text: mode === 'cloud'
+            ? 'I am Selah Counsel in cloud mode — with your own provider key, your words go straight from this device to that provider and nowhere else; nothing is kept on any Selah side. Ask away.'
+            : 'I am Selah Counsel — a small, private advisor that lives inside this browser. Nothing you write leaves this device, because there is nothing to send it to. Tell me what you are carrying tonight, in your own words.',
           data: null
         });
       }
     }
 
+    const headKicker = 'Selah Counsel · ' + (mode === 'cloud' ? 'Cloud AI (your key)' : 'On-device');
+    const privacyBadge = mode === 'cloud'
+      ? '<span class="counsel-privacy">' + ico('i-external') + ' Goes to your provider only · not stored</span>'
+      : '<span class="counsel-privacy">' + ico('i-lock') + ' Never leaves this device</span>';
+    const crisisCountries = [['', 'Helplines: auto (device language)'], ['US', 'United States — 988'], ['GB', 'United Kingdom — Samaritans'], ['FR', 'France — 3114'], ['CM', 'Cameroon — 1511'], ['XX', 'Other country — generic guidance']];
+    const countrySelect = '<select class="engine-select" id="crisis-country" title="Which country\u2019s crisis lines to show" aria-label="Crisis helpline country">' +
+      crisisCountries.map(c => '<option value="' + c[0] + '"' + ((s.crisisCountry || '') === c[0] ? ' selected' : '') + '>' + c[1] + '</option>').join('') +
+      '</select>';
+
     $('page-counsel').innerHTML =
       '<div class="page-shell counsel-shell">' +
         '<div class="glass-card counsel-card">' +
           '<div class="counsel-head">' +
-            '<div><div class="kicker">Selah Counsel · On-device</div>' +
+            '<div><div class="kicker">' + headKicker + '</div>' +
             '<h1 style="font-family:var(--serif);font-weight:normal;margin:6px 0 0;font-size:24px">Talk it through.</h1></div>' +
-            '<span class="counsel-privacy">' + ico('i-lock') + ' Never leaves this device</span>' +
+            privacyBadge +
           '</div>' +
           '<div class="c-thread" id="c-thread">' +
             counselThread.map(counselBubbleHtml).join('') +
@@ -816,7 +840,10 @@
             '<input id="counsel-input" class="text-input" placeholder="What is going on? e.g. \u201cI keep looking at things I shouldn\u2019t\u201d" autocomplete="off" style="flex:1">' +
             '<button type="submit" class="pill-btn sm">' + ico('i-send') + ' Talk</button>' +
           '</form>' +
-          '<p class="c-foot">Counsel reads a local list of topics and answers with the King James Bible and practical steps. It is not a person, a pastor, or a therapist — for real weight, talk to a real person. If your words suggest danger, Counsel stops and shows urgent help lines for your country (English, French, and Cameroonian Pidgin are all read) instead of any advice.</p>' +
+          '<p class="c-foot">' + (mode === 'cloud'
+            ? 'Cloud mode: your words go directly from this device to the provider you configured (an OpenAI-compatible endpoint) — Selah runs no server and stores nothing. The offline counselor and the urgent-help lines still take over in a crisis.'
+            : 'Counsel reads a local list of topics and answers with the King James Bible and practical steps. It is not a person, a pastor, or a therapist — for real weight, talk to a real person. If your words suggest danger, Counsel stops and shows urgent help lines for your country (English, French, and Cameroonian Pidgin are all read) instead of any advice. A normal AI can be switched on in Settings \u2192 AI (it uses your own provider key).') + '</p>' +
+          '<div style="margin-top:8px">' + countrySelect + '</div>' +
         '</div>' +
       '</div>';
 
@@ -828,7 +855,45 @@
     }
   }
 
+  /* Cloud AI turn: send the recent thread to the provider via the main
+   * process; on any failure fall back to the offline counselor so the
+   * conversation never dead-ends. Crisis wording always wins. */
+  async function sendCounselCloud(userText) {
+    const country = userCountry();
+    const offline = C.reply(userText, counselSalt, { country });
+    if (offline.crisis) {
+      counselThread.push({ who: 'you', text: userText });
+      counselThread.push({ who: 'counsel', text: offline.opener, data: offline });
+      lastViewportSig = '';
+      renderViewport();
+      return;
+    }
+    counselSalt += 1;
+    const history = counselThread.filter(m => m.who === 'you' || (m.data && !m.data.crisis)).slice(-8)
+      .map(m => m.who === 'you'
+        ? { role: 'user', content: m.text }
+        : { role: 'assistant', content: (m.data && m.data.opener ? m.data.opener + ' ' : '') + (m.data && m.data.verse ? ('(' + m.data.verse.ref + ') ') : '') + (m.data && m.data.advice ? m.data.advice.title : '') });
+    counselThread.push({ who: 'you', text: userText });
+    const thinkingId = 'cloud-' + Date.now();
+    counselThread.push({ who: 'counsel', text: 'Thinking\u2026', data: null, cloudPending: true });
+    lastViewportSig = '';
+    renderViewport();
+    const res = await call('ai:chat', { messages: history.concat([{ role: 'user', content: userText }]) });
+    const idx = counselThread.findIndex(m => m.cloudPending);
+    if (idx >= 0) counselThread.splice(idx, 1);
+    if (res && res.text) {
+      counselThread.push({ who: 'counsel', text: res.text, data: { cloud: true } });
+    } else {
+      counselThread.push({ who: 'counsel', text: offline.opener, data: offline });
+      showToast(!res || res.error === 'disabled' ? 'Cloud AI is off — answered on-device' : 'Cloud AI unreachable — answered on-device', 'info');
+    }
+    lastViewportSig = '';
+    renderViewport();
+  }
+
   function userCountry() {
+    const s = S.settings || {};
+    if (s.crisisCountry) return s.crisisCountry === 'XX' ? '' : s.crisisCountry;
     const m = String(navigator.language || '').match(/-([A-Za-z]{2})$/);
     return m ? m[1].toUpperCase() : '';
   }
@@ -836,6 +901,7 @@
   function sendCounsel(rawText) {
     const text = String(rawText || '').trim();
     if (!text) return;
+    if (counselMode() === 'cloud') { sendCounselCloud(text); return; }
     counselSalt += 1;
     const data = C.reply(text, counselSalt, { country: userCountry() });
     counselThread.push({ who: 'you', text: text });
@@ -974,6 +1040,7 @@
       ['appearance', 'Appearance', 'i-sliders'],
       ['guard',      'Pure Web Guard',         'i-shield'],
       ['privacy',    'Search & Privacy',       'i-lock'],
+      ['ai',         'Counsel AI',             'i-leaf'],
       ['data',       'Data & Shortcuts',       'i-settings']
     ];
 
@@ -991,6 +1058,19 @@
         toggleField('denyPermissions', 'Block site permission prompts', 'When off, Selah asks before camera, microphone, location, notifications, or screen sharing.', s.denyPermissions !== false) +
         toggleField('restoreSession', 'Restore open tabs on startup', 'Pick up right where you left off across all workspaces.', s.restoreSession !== false) +
         toggleField('checkUpdates', 'Look for updates', 'At most once a day, Selah asks the GitHub releases page whether a newer build exists. No account, no identifiers, no other automatic network request. Turn off for a fully offline browser.', s.checkUpdates !== false) +
+      '</div>';
+    } else if (settingsCat === 'ai') {
+      body = '<div class="glass-card settings-card"><h2>Counsel AI (optional)</h2>' +
+        '<p style="color:var(--ink-2);font-size:13.5px;line-height:1.65">The offline counselor needs none of this. Cloud mode adds a normal AI to Counsel using <strong>your own provider key</strong>: your words travel directly from this device to the endpoint you configure — Selah runs no server and stores nothing. Any OpenAI-compatible endpoint works (OpenAI, DeepSeek, Groq, OpenRouter, or a local LM Studio / Ollama server). Crisis wording always gets the urgent-help screen instead of the AI.</p>' +
+        toggleField('aiEnabled', 'Enable cloud AI for Counsel', 'Off by default. When on and a key is set, Counsel sends the last few messages to your chosen provider. Nothing else in Selah uses it.', s.aiEnabled === true) +
+        '<div class="btn-row" style="margin-top:8px">' +
+          '<div style="flex:1;min-width:220px"><label style="font:600 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)">API base URL (OpenAI-compatible)</label>' +
+          '<input class="text-input" style="width:100%" data-setting="aiBaseUrl" value="' + esc(s.aiBaseUrl || 'https://api.openai.com/v1') + '" spellcheck="false"></div>' +
+          '<div style="flex:1;min-width:220px"><label style="font:600 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)">API key (stored on this device only)</label>' +
+          '<input class="text-input" style="width:100%" type="password" data-setting="aiApiKey" value="' + esc(s.aiApiKey || '') + '" spellcheck="false" autocomplete="off" placeholder="sk-…"></div>' +
+        '</div>' +
+        '<div style="margin-top:10px"><label style="font:600 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)">Model</label>' +
+          '<input class="text-input" style="width:280px" data-setting="aiModel" value="' + esc(s.aiModel || 'gpt-4o-mini') + '" spellcheck="false"></div>' +
       '</div>';
     } else {
       const stats = S.stats || {};
@@ -2292,6 +2372,7 @@
 
     document.addEventListener('input', (e) => {
       const el = e.target;
+      if (el.id === 'crisis-country') { call('settings:set', { patch: { crisisCountry: el.value } }); renderViewport(); return; }
       if (el.id === 'news-search') { newsQuery = el.value; const g = $('news-grid'); if (g) g.innerHTML = newsGridHtml(); return; }
       if (el.id === 'history-search') {
         historySearch = el.value;

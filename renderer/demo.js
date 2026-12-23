@@ -29,6 +29,11 @@
     showSpeedDial: true,
     showNewsOnStart: false,
     checkUpdates: true,
+    aiEnabled: false,
+    aiBaseUrl: 'https://api.openai.com/v1',
+    aiApiKey: '',
+    aiModel: 'gpt-4o-mini',
+    crisisCountry: '',
     showClock: false,
     breakIntervalMinutes: 60,
     activeWorkspace: 'general',
@@ -591,6 +596,8 @@
         persist(); return state(true);
       }
       case 'update:open': return state(true);
+      case 'ai:status': return { configured: Boolean(settings.aiApiKey && settings.aiBaseUrl && settings.aiEnabled), enabled: Boolean(settings.aiEnabled) };
+      case 'ai:chat': return { error: 'disabled' }; /* the browser preview has no provider key handling — offline counselor answers instead */
       case 'news:fetch': {
         if (typeof fetch === 'function') {
           try {

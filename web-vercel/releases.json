@@ -1,0 +1,62 @@
+{
+  "product": "Selah",
+  "version": "2.1.0",
+  "channel": "project preview",
+  "released": "2026-12-23",
+  "files": [
+    {
+      "platform": "Installer",
+      "artifact": "Selah-Setup-2.1.0.exe",
+      "url": "https://github.com/chewankie62-commits/selah-browser/releases/latest/download/Selah-Setup-2.1.0.exe",
+      "bytes": 121413265,
+      "size": "115.8 MB",
+      "sha256": "2a1120af97abb2151d3de4afdbccf63abc785387b25389df080a6bef5d61b940",
+      "signing": "Authenticode (self-signed certificate — SmartScreen will warn)"
+    },
+    {
+      "platform": "Portable",
+      "artifact": "Selah-Portable-2.1.0.exe",
+      "url": "https://github.com/chewankie62-commits/selah-browser/releases/latest/download/Selah-Portable-2.1.0.exe",
+      "bytes": 110120200,
+      "size": "105.0 MB",
+      "sha256": "07ef4b24b0a63e1f9e5d052b17f5d88bac5e9756ccb04bfa4737358f68b475c9",
+      "signing": "Authenticode (self-signed certificate — SmartScreen will warn)"
+    },
+    {
+      "platform": "Android APK",
+      "artifact": "Selah-2.1.0.apk",
+      "url": "https://github.com/chewankie62-commits/selah-browser/releases/latest/download/Selah-2.1.0.apk",
+      "bytes": 58433,
+      "size": "57 KB",
+      "sha256": "a77d4f21016befb8bd9507135a91a55fea1dc2f0afbb975ddaea4e9e07a5d10e",
+      "signing": "APK signature v1+v2 (local keystore)"
+    },
+    {
+      "platform": "Linux AppImage",
+      "artifact": "Selah-2.1.0-Linux-x86_64.AppImage",
+      "url": "https://github.com/chewankie62-commits/selah-browser/releases/latest/download/Selah-2.1.0-Linux-x86_64.AppImage",
+      "bytes": 101761806,
+      "size": "97.0 MB",
+      "sha256": "231a024c0038ed70687f4323a517679933abb7b976886cd072b38b0cdefb2212",
+      "signing": "Unsigned AppImage"
+    },
+    {
+      "platform": "macOS (Apple silicon)",
+      "artifact": "Selah-2.1.0-macOS-arm64.zip",
+      "url": "https://github.com/chewankie62-commits/selah-browser/releases/latest/download/Selah-2.1.0-macOS-arm64.zip",
+      "bytes": 118140223,
+      "size": "112.7 MB",
+      "sha256": "9e99f3ce9a711a128c764b48071ed17fc1424edbf4e502e548fea8fdcb50e05e",
+      "signing": "Unsigned — right-click → Open on first launch"
+    },
+    {
+      "platform": "macOS (Intel)",
+      "artifact": "Selah-2.1.0-macOS-x64.zip",
+      "url": "https://github.com/chewankie62-commits/selah-browser/releases/latest/download/Selah-2.1.0-macOS-x64.zip",
+      "bytes": 122288071,
+      "size": "116.6 MB",
+      "sha256": "2b213153ef919373cf5f0439f50f7a037bc84f25da3d7891d719d8ec6832e813",
+      "signing": "Unsigned — right-click → Open on first launch"
+    }
+  ]
+}

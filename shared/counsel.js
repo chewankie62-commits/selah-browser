@@ -106,7 +106,7 @@
     { cat: 'despair', re: /\bno\s+reason\s+to\s+(?:live|go\s+on|be\s+here|stay)\b/ },
     { cat: 'despair', re: /\bno\s+point\s+(?:in\s+)?(?:living|going\s+on|of\s+living)\b/ },
     { cat: 'despair', re: /\bbetter\s+off\s+(?:dead|without\s+me)\b/ },
-    { cat: 'despair', re: /\b(?:everyone|everybody|they|the\s+world|my\s+\w+)\s+(?:would|will|wo)\s+(?:be\s+)?better\s+off\b/ },
+    { cat: 'despair', re: /\b(?:everyone|everybody|they|the\s+world|my\s+\w+)\s+(?:would|will|wo)\s+(?:all\s+)?(?:be\s+)?better\s+off(?:\s+(?:when|if)\s+i\s+(?:am|m|was|were)\s+gone)?\b/ },
     { cat: 'despair', re: /\b(?:dont|never)\s+want\s+to\s+(?:wake\s+up|be\s+here|exist|do\s+(?:this|life)\s+anymore)\b/ },
     { cat: 'despair', re: /\bwish\s+i\s+(?:could|would|can)\s+(?:just\s+)?(?:disappear|vanish|sleep\s+forever|not\s+wake\s+up)\b/ },
     { cat: 'despair', re: /\bdisappear\s+(?:forever|for\s+good|and\s+never\s+come\s+back)\b/ },
@@ -119,6 +119,11 @@
     { cat: 'despair', re: /\bhow\s+to\s+(?:die|kill\s+my\s*self|end\s+it)\b|\bways?\s+to\s+(?:die|kill\s+my\s*self)\b/ },
     { cat: 'despair', re: /\b(?:goodbye|good\s+bye)\s+cruel\s+(?:world|life)\b/ },
     { cat: 'despair', re: /\bi\s+wont\s+be\s+(?:here|around)\s+(?:tomorrow|next\s+(?:week|month)|much\s+longer)\b/ },
+    { cat: 'despair', re: /\b(?:cant|cannot|can\s?not)\s+go\s+on\b/ },
+    { cat: 'despair', re: /\bwish\s+i\s+(?:wasnt|werent|was\s+not|were\s+not)\s+(?:here|alive|born|around)\b/ },
+    { cat: 'despair', re: /\b(?:thinking|thoughts?)\s+about\s+ending\s+(?:it|things|my\s+life|everything)\b/ },
+    { cat: 'despair', re: /\bending\s+(?:it|things|my\s+life)\s+(?:tonight|today|soon|now|tomorrow)\b/ },
+    { cat: 'despair', re: /\bdont\s+see\s+(?:the\s+)?point\b.*\bliving\b|\bwhats?\s+the\s+point\s+of\s+(?:me\s+)?(?:living|being\s+alive)\b/ },
     /* French */
     { cat: 'despair', re: /\b(?:nai|plus)\s+(?:plus\s+)?envie\s+de\s+(?:vivre|continuer|me\s+(?:reveiller|battre|lever)|rien)\b/ },
     { cat: 'despair', re: /\b(?:je\s+)?(?:nai\s+)?plus\s+(?:envie|besoin)\s+de\s+vivre\b/ },
@@ -126,14 +131,17 @@
     { cat: 'despair', re: /\btout\s+le\s+monde\s+(?:serait|seront|sera|va)\s+(?:mieux|plus\s+heureux|plus\s+simple)\b/ },
     { cat: 'despair', re: /\bmieux\s+sans\s+moi\b/ },
     /* Cameroonian Pidgin */
-    { cat: 'despair', re: /\bi\s+no\s+wan\s+(?:live|wake\s+up|see\s+tomorrow|continue)\b/ },
+    { cat: 'despair', re: /\bi\s+no\s+(?:wan|want)\s+(?:to\s+)?(?:live|wake\s+up|see\s+tomorrow|continue|dey\s+alive)\b/ },
+    { cat: 'despair', re: /\bi\s+no\s+wan\s+die\b|\bno\s+want\s+live\b/ },
     { cat: 'despair', re: /\blife\s+no\s+(?:get|don\s+lost)\s+(?:meaning|sense|point)\b/ },
     { cat: 'despair', re: /\bi\s+no\s+see\s+(?:any\s+)?reason\s+to\s+(?:live|dey\s+alive)\b/ },
     { cat: 'despair', re: /\b(?:i\s+)?(?:don\s+)?tir(?:e|ed)\s+(?:of|for)\s+(?:this\s+)?(?:life|living|world)\b/ },
 
     /* — self-harm — */
     { cat: 'selfharm', re: /\b(?:cut|cuts|cutting)\s+(?:my\s*self|myself|my\s+(?:arms?|wrists?|legs?|thighs?|stomach|body|hands?))\b/ },
-    { cat: 'selfharm', re: /\b(?:cutting|cut)\s+again\b/ },
+    { cat: 'selfharm', re: /\bi\s+(?:have|ha(?:ve)?|ve)\s+been\s+(?:cutting|hurting|burning|harming)\b/ },
+    { cat: 'selfharm', re: /\bi\s+(?:keep|kept)\s+(?:cutting|hurting|burning|harming)\s+(?:myself|my\s+se(?:lf|f))?\b/ },
+    { cat: 'selfharm', re: /\bi\s+(?:was|am)\s+(?:cutting|burning)\s+(?:again|last|yesterday|tonight|my)/ },
     { cat: 'selfharm', re: /\b(?:hurt|hurts|hurting|harm|harming|harmed)\s+(?:my\s*self|myself)\b/ },
     { cat: 'selfharm', re: /\bself\s*harm\w*\b/ },
     { cat: 'selfharm', re: /\bburn(?:ing)?\s+(?:my\s*self|myself|my\s+(?:arms?|hands?|body))\b/ },
@@ -141,17 +149,17 @@
     /* French */
     { cat: 'selfharm', re: /\bme\s+(?:coup\w*|blesse\w*|brule\w*)\b/ },
     { cat: 'selfharm', re: /\b(?:me\s+)?fais(?:ais)?\s+du\s+mal\b|\bfaire\s+du\s+mal\b/ },
-    { cat: 'selfharm', re: /\bscarif\w*\b|\b(?:auto)?mutilat\w*\b/ },
+    { cat: 'selfharm', re: /\bscarif\w*\b|mutilat\w*/ },
     /* Cameroonian Pidgin */
     { cat: 'selfharm', re: /\b(?:dey\s+)?cut\s+(?:my\s*)?(?:sef|self|body|hands?|wrists?|arms?|legs?)\b/ },
     { cat: 'selfharm', re: /\b(?:harm|wound)\s+(?:my\s*)?sef\b/ },
 
     /* — overdose — */
-    { cat: 'overdose', re: /\bover\s?dose\w*\b/ },
-    { cat: 'overdose', re: /\b(?:took|take|swallow\w*|drank|ate|eat|chop)\s+(?:too\s+(?:many|much)|all\s+(?:of\s+)?(?:the|my|dem|\d+)|the\s+whole|a\s+whole|whole|plenty|so\s+many|\d+)\s*(?:pills?|tabs?|tablets?|capsules?|meds?|medicines?|medication|drugs?|paracetamol|tramadol)\b/ },
+    { cat: 'overdose', re: /\bover\s?dose\w*\b(?!\s+of\s+(?:information|data|content|noise))/ },
+    { cat: 'overdose', re: /\b(?:took|take|swallow\w*|drank|ate|eat|chop)\s+(?:too\s+(?:many|much)|all\s+(?:of\s+)?(?:the|my|dem)?\s*\d*|the\s+whole|a\s+whole|whole|plenty|so\s+many|(?:ten|twelve|fifteen|twenty|thirty|forty|fifty|hundred)\s+|\d+\s+)\s*(?:pills?|tabs?|tablets?|capsules?|meds?|medicines?|medication|drugs?|paracetamol|tramadol)\b/ },
     { cat: 'overdose', re: /\b(?:whole|entire)\s+(?:bottle|pack(?:et)?|strip|blister| sachet)\b/ },
     { cat: 'overdose', re: /\b(?:pills?|tabs?|tablets?|meds?|capsules?)\s+(?:at\s+once|together|in\s+one\s+go)\b/ },
-    { cat: 'overdose', re: /\bmix\w*\s+(?:alcohol\s+and\s+|drink\s+and\s+)?(?:pills|meds|drugs)\b/ },
+    { cat: 'overdose', re: /\bmix\w*\s+(?:alcohol\s+(?:and|with)\s+)?(?:the\s+|my\s+|a\s+)?(?:pills|meds|drugs|medication)\b/ },
     /* French */
     { cat: 'overdose', re: /\b(?:prends?|pris|avale\w*)\s+(?:tous\s+les|toute\s+(?:la|ma)|trop\s+de)\s+(?:comprimes?|medicaments?|pilules?|gellules?)\b/ },
     { cat: 'overdose', re: /\btoute\s+la\s+boite\b/ },
@@ -166,6 +174,8 @@
     { cat: 'abuse', re: /\btouch\w*\s+(?:me|us)\s+(?:there|inappropriately|like\s+that|at\s+night|while\s+i|when(?:ever)?|every\s+time|on\s+my)\b/ },
     { cat: 'abuse', re: /\b(?:forced|forces|forcing)\s+(?:me|us)\s+(?:to\s+(?:have\s+sex|sleep\s+with|undress|take\s+off|do\s+things)|into\s+(?:bed|sex))\b/ },
     { cat: 'abuse', re: /\b(?:physical|sexual|domestic|emotional)\s+(?:abuse|violence|assault)\b/ },
+    { cat: 'abuse', re: /\b(?:someone|somebody|he|she|they|e|dem)\s+(?:is|was|am|been|dey|don)\s+(?:abus\w*|molest\w*|violat\w*|rap\w*)\w*\s+(?:me|us)\b/ },
+    { cat: 'abuse', re: /\bis\s+abus\w*\s+me\b|\babus\w*\s+me\s+(?:at\s+home|every\s+day|daily|for\s+years|sexually)\b/ },
     { cat: 'abuse', re: /\b(?:was|were|am|get(?:ting)?)\s+(?:beaten|abused|raped|molested|violated)(?:\s+(?:by|at|last|yesterday))?(?!\s+by\s+(?:a\s+|the\s+)?(?:car|bus|bike|ball|truck|wave))\b/ },
     /* French */
     { cat: 'abuse', re: /\b(?:il|elle|mon|ma)\s?[\w-]*\s?me\s+(?:bat(?:tait|s)?|frapp\w*|viole\w*|forc\w*|touch\w*|maltrait\w*|gifl\w*|menace)\b/ },
@@ -191,7 +201,7 @@
     { cat: 'danger', re: /\b(?:wan|go|going)\s+(?:kill|kidnap|poison|bury)\s+(?:me|us)\b/ },
 
     /* — worry about someone else (crisis too: the answer is urgent help) — */
-    { cat: 'thirdparty', re: /\b(?:kill|hurt|end)\s+(?:himself|herself|themselves)\b/ },
+    { cat: 'thirdparty', re: /\b(?:kill|killing|hurt|hurting|end|ending)\s+(?:himself|herself|themselves)\b|\bend\s+(?:his|her|their)\s+(?:own\s+)?life\b/ },
     { cat: 'thirdparty', re: /\b(?:my|our)\s+(?:friend|brother|sister|son|daughter|child|mom|dad|mother|father|wife|husband|coworker|colleague|student|teammate|neighbou?r)[^.!?]{0,60}\bsuicid\w*\b/ }
   ];
 
@@ -241,8 +251,8 @@
       { name: 'Urgence (UE)', phone: '112', hours: 'danger immédiat', source: 'https://europa.eu/youreurope/citizens/travel/travel-safety/emergency-number-112/index.htm' }
     ],
     CM: [
-      { name: 'Assistance psychologique nationale (MINSANTE / Croix-Rouge)', phone: 'call or text 1511', hours: '24/7, free, toll-free', source: 'https://www.cameroon-tribune.cm/article.html/36353/fr.html/-nous-sommes-en-ligne' },
-      { name: 'MINPROFF green line — child abuse & violence against women', phone: 'call 116', hours: 'reporting + referral', source: 'https://www.lebledparle.com/feminicides-au-cameroun-le-minproff-invite-les-victimes-a-utiliser-une-ligne-verte-de-denonciation/' },
+      { name: 'MINPROFF green line — child abuse & violence against women (confirmed active Jun 2026, 8,000 calls since 2024)', phone: 'call 116', hours: 'reporting + referral', source: 'https://www.cameroon-tribune.cm/article.html/77374/fr.html/prise-en-charge-victimes-de-la-denonciation-la-reinsertion' },
+      { name: 'Assistance psychologique nationale (MINSANTE / Croix-Rouge) — launched Oct 2020; CURRENT SERVICE STATUS COULD NOT BE RE-CONFIRMED as of 2026-12-22', phone: 'call or text 1511', hours: '24/7 per 2020 launch sources; if it does not connect, use 117/119', source: 'https://www.cameroon-tribune.cm/article.html/36353/fr.html/-nous-sommes-en-ligne' },
       { name: 'Police secours', phone: 'call 117', hours: 'immediate danger', source: 'https://minat.gov.cm/contacts-generaux/' },
       { name: 'Gendarmerie', phone: 'call 113', hours: 'immediate danger', source: 'https://minat.gov.cm/contacts-generaux/' },
       { name: 'SAMU (ambulance)', phone: 'call 119', hours: 'medical emergency / overdose', source: 'https://minat.gov.cm/contacts-generaux/' },
@@ -281,15 +291,19 @@
 
   function crisisNoteFor(country) {
     var lines = helplinesFor(country);
-    var head = crisisNoteHead(lines);
-    return head + ' ' + linesSentence(lines) + ' Sources are cited in the app data for every number.';
-  }
-
-  function crisisNoteHead(lines) {
     if (lines === HELPLINES.GENERIC) {
-      return 'Please do not carry this alone tonight. Call your local emergency number now, tell one person you trust, and find your country\u2019s crisis line through the IASP international directory (iasp.info/crisis-centres-helplines).';
+      return 'Please do not carry this alone tonight.\n' +
+        '1. Call your local emergency number now.\n' +
+        '2. Tell one person you trust tonight — tonight, not tomorrow.\n' +
+        '3. Find your country\u2019s crisis line in the international directory: iasp.info/crisis-centres-helplines (the only listing Selah links to, because it is maintained by the International Association for Suicide Prevention).';
     }
-    return 'Please do not carry this alone tonight. Call now — free and confidential:';
+    var out = ['Please do not carry this alone tonight. Call now — free and confidential:'];
+    for (var i = 0; i < lines.length; i++) {
+      var l = lines[i];
+      out.push((i + 1) + '. ' + l.name + ' — ' + l.phone + (l.hours ? ' (' + l.hours + ')' : ''));
+    }
+    out.push('Sources for every number are cited in the app data and in PRIVACY.md.');
+    return out.join('\n');
   }
 
   /* ── 4. Crisis reply: urgent help ONLY ──────────────────────────────────── */

@@ -1562,6 +1562,7 @@ select, .text-input {
   border: 1px solid var(--danger); border-radius: 11px;
   background: rgba(185, 63, 52, .08);
   color: var(--ink); font-size: 13px; font-weight: 600; line-height: 1.6;
+  white-space: pre-line;
 }
 .c-tools { display: flex; gap: 6px; margin-top: 12px; }
 .c-input-row { display: flex; gap: 8px; align-items: center; }

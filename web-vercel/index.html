@@ -8,6 +8,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#faf9f5">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#161a17">
+<meta name="google-site-verification" content="OA7vPmXqfLQC4KK21jFemLzaTctGNa5bTbHU9lnqXqA">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
@@ -23,7 +24,7 @@
 <meta name="twitter:title" content="Selah — a browser built around the pause">
 <meta name="twitter:description" content="Free, no-account Chromium browser with an on-device counselor, a readable Guard, and no telemetry.">
 <meta name="twitter:image" content="https://selah-browser.vercel.app/og-image.png">
-<title>Selah — a free Chromium browser with on-device guardrails</title>
+<title>Selah — a browser built around the pause</title>
 <style>
   :root {
     --paper: #faf9f5;
@@ -53,6 +54,9 @@
   header.masthead {
     display: flex; align-items: baseline; gap: 28px;
     padding: 26px 0 20px; border-bottom: 2px solid var(--ink);
+    position: sticky; top: 0; z-index: 40;
+    background: color-mix(in srgb, var(--paper) 88%, transparent);
+    backdrop-filter: blur(14px) saturate(130%);
   }
   .wordmark { display: inline-flex; align-items: center; gap: 8px;  font: 700 22px var(--serif); color: var(--ink); text-decoration: none; letter-spacing: -.01em; }
   .wordmark span { color: var(--green); }
@@ -60,7 +64,7 @@
   nav.mast { display: flex; gap: 20px; font-size: 13.5px; }
   nav.mast a { color: var(--body); text-decoration: none; }
   nav.mast a:hover { text-decoration: underline; }
-  .mast-ver { margin-left: auto; font: 12.5px var(--mono); color: var(--muted); }
+  .mast-ver { margin-left: auto; white-space: nowrap; font: 12.5px var(--mono); color: var(--muted); }
 
   .hero { padding: 46px 0 34px; }
   .hero h1 {
@@ -156,9 +160,11 @@
       <a href="#counsel">Counsel</a>
       <a href="#guard">Guard</a>
       <a href="#download">Download</a>
+      <a href="#compare">Compared</a>
       <a href="#questions">Questions</a>
     </nav>
     <span class="mast-ver">v2.1.0 · project preview</span>
+    <a class="btn masthead-cta" id="top-download" href="#download">Download</a>
   </header>
 
   <main id="top">
@@ -181,8 +187,9 @@
         <div><dt>Platforms</dt><dd>Windows 10/11 · macOS (Intel &amp; Apple silicon) · Linux x64 · Android 7+</dd></div>
         <div><dt>Price</dt><dd>Free. No account, no subscription, no paid tier.</dd></div>
         <div><dt>Telemetry</dt><dd>None. No analytics, no crash uploader, no sync server, no account system.</dd></div>
+        <div><dt>Updates</dt><dd>Monthly, automatic — downloaded in the background, installed when you quit; off-switchable.</dd></div>
         <div><dt>The Guard</dt><dd>311 domains across 7 categories, three strictness levels, forced safe search, optional PIN lock</dd></div>
-        <div><dt>Counsel</dt><dd>182 verses, 72 pieces of advice, 21 topics — bundled in the app, works with the network unplugged</dd></div>
+        <div><dt>Counsel</dt><dd>182 verses, 72 pieces of advice, 21 topics — bundled in the app, works with the network unplugged; optional cloud AI with your own key</dd></div>
       </dl>
     </div>
 
@@ -208,6 +215,7 @@
       <p class="kicker">02 · Counsel</p>
       <h2>An advisor that works offline.</h2>
       <p>Type what you are carrying — <em>“I keep looking at things I shouldn't,”</em> <em>“I can't stop betting,”</em> <em>“I'm furious at my brother.”</em> Counsel matches your words against 21 local topics (purity, anger, anxiety, drinking, gambling, lying, laziness, pride, forgiveness and more) and answers with a King James verse, plain advice, and two or three concrete steps.</p>
+        <p style="margin-top:10px">Want a normal AI too? <strong>Counsel has an optional cloud mode</strong> — bring your own OpenAI-compatible key (OpenAI, DeepSeek, Groq, OpenRouter, or a local server). Your words go straight from your device to that provider; Selah runs no server and stores nothing, and crisis wording always gets the urgent-help screen instead of the AI.</p>
       <p>There is no server. The counselor runs from a list bundled inside the app and works with the network cable unplugged — which is also why it never asks you to sign in.</p>
 
       <figure class="shot">
@@ -249,12 +257,12 @@
       <div class="dl-wrap">
         <table class="downloads">
           <tr><th>File</th><th>Size</th><th>SHA-256</th></tr>
-          <tr><td class="fn"><a href="https://github.com/chewankie62-commits/selah-browser/releases/latest/download/Selah-Setup-2.1.0.exe">Selah-Setup-2.1.0.exe</a></td><td class="sz">115.5 MB</td><td><code>b56b157aaaa14e651446c5e119f6dd3543549e9d777c65d2db45b6d6cc7518c4</code></td></tr>
+          <tr><td class="fn"><a href="https://github.com/chewankie62-commits/selah-browser/releases/latest/download/Selah-Setup-2.1.0.exe">Selah-Setup-2.1.0.exe</a></td><td class="sz">115.8 MB</td><td><code>2a1120af97abb2151d3de4afdbccf63abc785387b25389df080a6bef5d61b940</code></td></tr>
           <tr><td class="fn"><a href="https://github.com/chewankie62-commits/selah-browser/releases/latest/download/Selah-Portable-2.1.0.exe">Selah-Portable-2.1.0.exe</a></td><td class="sz">105.0 MB</td><td><code>07ef4b24b0a63e1f9e5d052b17f5d88bac5e9756ccb04bfa4737358f68b475c9</code></td></tr>
           <tr><td class="fn"><a href="https://github.com/chewankie62-commits/selah-browser/releases/latest/download/Selah-2.1.0.apk">Selah-2.1.0.apk</a></td><td class="sz">57 KB</td><td><code>a77d4f21016befb8bd9507135a91a55fea1dc2f0afbb975ddaea4e9e07a5d10e</code></td></tr>
-          <tr><td class="fn"><a href="https://github.com/chewankie62-commits/selah-browser/releases/latest/download/Selah-2.1.0-Linux-x86_64.AppImage">Selah-2.1.0-Linux-x86_64.AppImage</a></td><td class="sz">96.7 MB</td><td><code>197ec235529782ef899e630f7749f952768031bab33859456a3bb9eef8588bf5</code></td></tr>
-          <tr><td class="fn"><a href="https://github.com/chewankie62-commits/selah-browser/releases/latest/download/Selah-2.1.0-macOS-arm64.zip">Selah-2.1.0-macOS-arm64.zip</a></td><td class="sz">112.2 MB</td><td><code>29b69a432ff703b6ef21e8e3c437dbd327b81a0f1cf366911c2db017bea98884</code></td></tr>
-          <tr><td class="fn"><a href="https://github.com/chewankie62-commits/selah-browser/releases/latest/download/Selah-2.1.0-macOS-x64.zip">Selah-2.1.0-macOS-x64.zip</a></td><td class="sz">116.2 MB</td><td><code>139b62a2b03657135db2b1ed54e60e5e0879902e7736d4b7b6fa8d0a4f62c7e6</code></td></tr>
+          <tr><td class="fn"><a href="https://github.com/chewankie62-commits/selah-browser/releases/latest/download/Selah-2.1.0-Linux-x86_64.AppImage">Selah-2.1.0-Linux-x86_64.AppImage</a></td><td class="sz">97.0 MB</td><td><code>231a024c0038ed70687f4323a517679933abb7b976886cd072b38b0cdefb2212</code></td></tr>
+          <tr><td class="fn"><a href="https://github.com/chewankie62-commits/selah-browser/releases/latest/download/Selah-2.1.0-macOS-arm64.zip">Selah-2.1.0-macOS-arm64.zip</a></td><td class="sz">112.7 MB</td><td><code>9e99f3ce9a711a128c764b48071ed17fc1424edbf4e502e548fea8fdcb50e05e</code></td></tr>
+          <tr><td class="fn"><a href="https://github.com/chewankie62-commits/selah-browser/releases/latest/download/Selah-2.1.0-macOS-x64.zip">Selah-2.1.0-macOS-x64.zip</a></td><td class="sz">116.6 MB</td><td><code>2b213153ef919373cf5f0439f50f7a037bc84f25da3d7891d719d8ec6832e813</code></td></tr>
         </table>
       </div>
 
@@ -263,9 +271,29 @@
       <p style="font-size:13.5px;color:var(--muted);max-width:700px;">Windows will warn about the installer until it has seen enough downloads — the hash above is the source of truth. The macOS zips are unsigned: right-click, choose Open, the first time.</p>
     </section>
 
+
+    <section id="compare">
+      <hr class="sec-rule">
+      <p class="kicker">05 · Compared</p>
+      <h2>What you gain. What you give up.</h2>
+      <div class="dl-wrap">
+        <table class="downloads">
+          <tr><th></th><th>Selah</th><th>Mainstream browsers</th></tr>
+          <tr><td class="fn">Account / sign-in push</td><td>None exists</td><td>Repeated prompts</td></tr>
+          <tr><td class="fn">Telemetry &amp; usage reports</td><td>None — the only optional call is the update check (off-switchable)</td><td>Extensive, hard to map</td></tr>
+          <tr><td class="fn">Offline AI advisor</td><td>Built in; optional cloud AI with your own key</td><td>Cloud-only, account-tied</td></tr>
+          <tr><td class="fn">Content Guard you can read</td><td>311-domain list ships in the app</td><td>Family settings behind an account</td></tr>
+          <tr><td class="fn">Cloud sync of bookmarks</td><td><strong>None — you back up your own file</strong></td><td>Bundled with the account</td></tr>
+          <tr><td class="fn">Chrome extension store</td><td><strong>Partial — unpacked extensions only</strong></td><td>Full store</td></tr>
+          <tr><td class="fn">Publisher identity</td><td><strong>Self-signed — verify the hash</strong></td><td>Corporate certificate</td></tr>
+        </table>
+      </div>
+      <p style="font-size:13.5px;color:var(--muted);max-width:700px;">The three bolded rows are deliberate tradeoffs, not oversights: no sync means no account to breach, partial extension support is what Electron honestly provides, and a self-signed signature means you should check the hash instead of trusting a logo.</p>
+    </section>
+
     <section id="questions">
       <hr class="sec-rule">
-      <p class="kicker">05 · Questions</p>
+      <p class="kicker">06 · Questions</p>
       <h2>Straight answers.</h2>
       <div class="qa">
         <h3>Is it really free? Where's the catch?</h3>

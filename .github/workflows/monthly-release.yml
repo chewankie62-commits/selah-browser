@@ -1,0 +1,77 @@
+name: Monthly release (safe gate → publish)
+
+on:
+  schedule:
+    - cron: '0 9 1 * *'   # 1st of every month, 09:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+
+      - name: Version bump (patch) — only if the source changed since the last release
+        run: |
+          LAST_TAG=$(curl -s https://api.github.com/repos/${GITHUB_REPOSITORY}/releases/latest -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" | jq -r .tag_name // "none")
+          if [ "$LAST_TAG" != "none" ]; then
+            CHANGES=$(git diff --name-only $LAST_TAG HEAD -- electron shared renderer android scripts web-vercel .github | wc -l)
+            if [ "$CHANGES" -eq 0 ]; then echo "No source changes since $LAST_TAG — skipping monthly release."; exit 0; fi
+          fi
+          node -e "
+          const fs = require('fs');
+          const p = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+          const parts = p.version.split('.').map(Number);
+          parts[2] += 1;
+          p.version = parts.join('.');
+          fs.writeFileSync('package.json', JSON.stringify(p, null, 2) + '\n');
+          console.log('version:', p.version);
+          "
+
+      - name: Test battery (the safety gate)
+        run: |
+          npm ci
+          npm run check
+          npm run test:integration
+
+      - name: Android build + signature verify
+        run: |
+          bash scripts/build-android.sh
+          android-sdk/build-tools/34.0.0/apksigner verify --print-certs dist/Selah-*.apk
+
+      - name: Desktop builds -> DRAFT release (win/linux signed, mac unsigned)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SELAH_SIGN_PFX: ${{ secrets.SELAH_SIGN_PFX }}
+          SELAH_SIGN_PASS: ${{ secrets.SELAH_SIGN_PASS }}
+        run: |
+          [ -n "$SELAH_SIGN_PFX" ] && echo "$SELAH_SIGN_PFX" | base64 -d > build/certs/selah-project-selfsigned.pfx || echo "no signing secret — unsigned build"
+          npx electron-builder --win --linux --mac --publish always
+
+      - name: Headless net-log smoke — zero-request gate
+        run: |
+          sudo apt-get update && sudo apt-get install -y libgtk-3-0 libnss3 libasound2
+          ./dist/Selah-*-Linux-x86_64.AppImage --appimage-extract > /dev/null
+          SELAH_SMOKE_EXIT_MS=12000 timeout -s TERM 30 \
+            ./squashfs-root/selah-browser --headless --no-sandbox --disable-gpu \
+            --ozone-platform=headless --disable-dev-shm-usage \
+            --log-net-log=$PWD/netlog.json "selah://about" > /dev/null 2>&1 || true
+          GVT1=$(grep -c gvt1 netlog.json || echo 0)
+          EXT=$(grep -oE '"url":"https?://[^"]+"' netlog.json | grep -v api.github.com | wc -l)
+          echo "gvt1: $GVT1 | non-update external: $EXT"
+          [ "$GVT1" -eq 0 ] && [ "$EXT" -eq 0 ] || { echo 'FAIL: unexplained egress — release stays draft'; exit 1; }
+
+      - name: Publish the release (only after every gate passed)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          gh release edit "v$VERSION" --draft=false --title "Selah $VERSION" \
+            --notes "Selah $VERSION — monthly update. SHA-256 hashes on the project site; verify before installing. Windows: self-signed (SmartScreen warning until reputation builds). macOS: unsigned (right-click → Open)."
