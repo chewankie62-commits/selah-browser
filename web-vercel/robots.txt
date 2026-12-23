@@ -1,2 +1,3 @@
 User-agent: *
 Allow: /
+Sitemap: https://selah-browser.vercel.app/sitemap.xml
