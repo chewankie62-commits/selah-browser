@@ -27,6 +27,7 @@ const DEFAULTS = () => ({
     aiApiKey: '',
     aiModel: 'gpt-4o-mini',
     crisisCountry: '',
+    clearDataOnExit: false,
     showClock: false,
     breakIntervalMinutes: 60,
     activeWorkspace: 'general',

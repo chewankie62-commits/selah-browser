@@ -661,9 +661,7 @@ function makeWebView(t) {
       webviewTag: false,
       experimentalFeatures: false,
       allowRunningInsecureContent: false,
-      spellcheck: store.settings().spellcheck !== false,
-      javascript: true,
-      images: true,
+      plugins: true, /* in-app Chromium PDF viewer */
       scrollBounce: true
     }
   });
@@ -735,6 +733,25 @@ function attachViewEvents(t) {
     t.title = 'Could not load';
     t.loading = false;
     t.errorInfo = { code: errorCode, description: errorDescription, url: failedUrl };
+    refreshVisibleView();
+    sendState();
+  });
+
+  /* Crash recovery: a renderer process that dies gets an honest error page
+   * with one-click recovery, and the session is preserved for restore. */
+  wc.on('render-process-gone', (event, details) => {
+    if (details.reason === 'clean-exit') return;
+    console.warn('[Selah] renderer gone:', details.reason, details.exitCode);
+    destroyView(t);
+    t.type = 'internal';
+    t.url = 'selah://error';
+    t.title = 'Page recovered';
+    t.loading = false;
+    t.errorInfo = {
+      code: 'SELAH_RENDER_CRASH',
+      description: 'This page\u2019s renderer stopped (' + details.reason + '). Your session is safe — reload to try again.',
+      url: t.url
+    };
     refreshVisibleView();
     sendState();
   });
@@ -1206,6 +1223,7 @@ function navAction(action, id) {
     case 'stop': t.wc.stop(); break;
     case 'print': printPage(t); break;
     case 'save': savePage(t); break;
+    case 'save-pdf': savePageAsPdf(t); break;
     case 'viewsource': createTab('view-source:' + t.url, true, { workspace: t.workspace, private: t.private }); break;
     case 'inspect': t.wc.openDevTools(); break;
     default: break;
@@ -1269,6 +1287,29 @@ function savePage(t) {
     t.wc.savePage(result.filePath, ext === '.mhtml' ? 'MHTML' : 'HTMLComplete')
       .then(() => toast('Page saved', 'success'))
       .catch(() => toast('Could not save the page', 'error'));
+  }).catch(() => {});
+}
+
+/* Save the current page as a PDF — the honest kind of "PDF tool": a clean
+ * print-to-PDF export with headers, background, and sane margins. */
+function savePageAsPdf(t) {
+  if (!t || !t.wc) return;
+  const suggested = (t.title || 'page').replace(/[^\w\- ]+/g, '').trim().slice(0, 60) || 'page';
+  dialog.showSaveDialog(win, {
+    title: 'Save as PDF',
+    defaultPath: path.join(app.getPath('downloads'), suggested + '.pdf'),
+    filters: [{ name: 'PDF document', extensions: ['pdf'] }]
+  }).then(result => {
+    if (result.canceled || !result.filePath) return;
+    t.wc.printToPDF({
+      landscape: false,
+      printBackground: true,
+      pageSize: 'A4',
+      margins: { top: 0.6, bottom: 0.6, left: 0.5, right: 0.5 }
+    }).then(buf => {
+      fs.writeFileSync(result.filePath, buf);
+      toast('Saved as PDF', 'success');
+    }).catch(() => toast('Could not export PDF', 'error'));
   }).catch(() => {});
 }
 
@@ -2112,5 +2153,15 @@ if (!gotLock) {
 
   app.on('before-quit', () => {
     if (focusTimer) clearTimeout(focusTimer);
+    /* Optional clear-on-exit: wipes browsing traces but keeps settings,
+     * bookmarks and downloads — a privacy reset, not a factory reset. */
+    if (store && store.settings().clearDataOnExit) {
+      try {
+        if (ses) { ses.flushCookiesData?.(); ses.clearStorageData().catch(() => {}); ses.clearCache().catch(() => {}); }
+        if (privateSes) privateSes.clearStorageData().catch(() => {});
+        store.set('session', []);
+        store.clearHistory?.();
+      } catch (e) { /* best effort on quit */ }
+    }
   });
 }

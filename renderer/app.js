@@ -780,7 +780,7 @@
     if (d.crisisNote) {
       html += '<div class="c-crisis">' + esc(d.crisisNote) + '</div>';
     }
-    if (!d.crisis) {
+    if (d && !d.crisis && (d.opener || d.cloud)) {
       html += '<div class="c-tools">' +
         '<button class="pill-btn ghost sm" data-act="counsel-again">Another angle</button>' +
         '<button class="pill-btn ghost sm" data-act="counsel-today">Open Daily Counsel</button>' +
@@ -797,6 +797,7 @@
   }
 
   function renderCounselPage(t) {
+    const s = S.settings || {};
     const prefill = counselPrefill(t);
     const mode = counselMode();
     if (!counselThread.length) {
@@ -1058,6 +1059,7 @@
         toggleField('denyPermissions', 'Block site permission prompts', 'When off, Selah asks before camera, microphone, location, notifications, or screen sharing.', s.denyPermissions !== false) +
         toggleField('restoreSession', 'Restore open tabs on startup', 'Pick up right where you left off across all workspaces.', s.restoreSession !== false) +
         toggleField('checkUpdates', 'Look for updates', 'At most once a day, Selah asks the GitHub releases page whether a newer build exists. No account, no identifiers, no other automatic network request. Turn off for a fully offline browser.', s.checkUpdates !== false) +
+        toggleField('clearDataOnExit', 'Clear browsing data on exit', 'When on, quitting Selah wipes cookies, site storage, cache and history — a privacy reset. Settings, bookmarks and downloaded files stay.', s.clearDataOnExit === true) +
       '</div>';
     } else if (settingsCat === 'ai') {
       body = '<div class="glass-card settings-card"><h2>Counsel AI (optional)</h2>' +
@@ -1630,6 +1632,7 @@
       ['item','Reader view','','i-bookmarks','reader'],
       ['item','Print…','Ctrl+P','i-print','print'],
       ['item','Save page as…','Ctrl+S','i-download','save'],
+      ['item','Save as PDF…','','i-print','save-pdf'],
       ['sep'],
       ['item','Easy Setup & Customize','','i-sliders','customize'],
       ['item','Settings','Ctrl+,','i-settings','settings'],

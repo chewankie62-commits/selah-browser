@@ -49,7 +49,8 @@
   }
   a { color: var(--green); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
   a:hover { color: var(--green-ink); }
-  .page { max-width: 880px; margin: 0 auto; padding: 0 22px; }
+  .page { max-width: 920px; margin: 0 auto; padding: 0 24px; }
+  [id] { scroll-margin-top: 90px; }
 
   header.masthead {
     display: flex; align-items: baseline; gap: 28px;
@@ -68,7 +69,7 @@
 
   .hero { padding: 46px 0 34px; }
   .hero h1 {
-    margin: 0 0 18px; font: 400 34px/1.25 var(--serif);
+    margin: 0 0 22px; font: 400 clamp(34px, 5vw, 56px)/1.14 var(--serif);
     color: var(--ink); letter-spacing: -.01em; max-width: 720px;
   }
   .hero h1 b { font-weight: 700; }
@@ -132,6 +133,11 @@
     dl.facts > div { grid-template-columns: 1fr; gap: 2px; }
   }
   ::selection { background: rgba(44, 85, 68, .22); }
+  section, .facts > div { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .js .reveal { opacity: 0; transform: translateY(14px); transition: opacity .5s ease, transform .5s ease; }
+    .js .reveal.on { opacity: 1; transform: none; }
+  }
 
   @media (prefers-color-scheme: dark) {
     :root {
@@ -288,6 +294,7 @@
           <tr><td class="fn">Publisher identity</td><td><strong>Self-signed — verify the hash</strong></td><td>Corporate certificate</td></tr>
         </table>
       </div>
+      <p style="font-size:13.5px;color:var(--muted);max-width:700px;">Arc — the calm, spaces-style browser — shut down on December 22, 2026. If that was your home, Selah’s workspaces carry the same idea without an account, on a project that answers to no ad platform.</p>
       <p style="font-size:13.5px;color:var(--muted);max-width:700px;">The three bolded rows are deliberate tradeoffs, not oversights: no sync means no account to breach, partial extension support is what Electron honestly provides, and a self-signed signature means you should check the hash instead of trusting a logo.</p>
     </section>
 
@@ -343,5 +350,12 @@
     el.textContent = 'Download ' + label;
   })();
 </script>
+<script>
+      document.documentElement.classList.add('js');
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } });
+      }, { threshold: 0.08 });
+      document.querySelectorAll('section, .facts > div, figure.shot').forEach(function (el) { el.classList.add('reveal'); io.observe(el); });
+    </script>
 </body>
 </html>
