@@ -16,14 +16,30 @@
       margin: 0; min-height: 100vh; background: var(--paper); color: var(--ink);
       font: 15px/1.5 var(--sans); padding: 40px 22px 60px;
     }
-    .brand { display: flex; align-items: center; gap: 9px; margin-bottom: 40px; }
-    .mark { width: 22px; height: 22px; border-radius: 50%; background: var(--green); position: relative; }
-    .mark::before { content: ""; position: absolute; left: 50%; top: 4px; bottom: 4px; width: 2px; margin-left: -1px; background: #f5f2e9; border-radius: 2px; }
-    .mark::after { content: ""; position: absolute; left: 50%; top: 8px; width: 10px; height: 2px; margin-left: -5px; background: #f5f2e9; border-radius: 2px; }
+    .brand { display: flex; align-items: center; gap: 9px; margin-bottom: 28px; }
+    .mark { width: 24px; height: 24px; border-radius: 50%; background: var(--green); position: relative; }
+    .mark::before { content: ""; position: absolute; left: 9px; top: 5px; width: 4px; height: 14px; border-radius: 2px; background: #f5f2e9; }
+    .mark::after { content: ""; position: absolute; right: 9px; top: 5px; width: 4px; height: 14px; border-radius: 2px; background: #f5f2e9; }
     .brand b { font: 600 17px var(--serif); letter-spacing: -.02em; }
     .kicker { font-size: 10px; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; color: var(--green); margin-bottom: 10px; }
     blockquote.verse { margin: 0 0 8px; font: 400 22px/1.42 var(--serif); }
     .ref { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--gold); margin-bottom: 26px; }
+    .searchbox { display: flex; gap: 0; margin: 0 0 30px; }
+    .searchbox input {
+      flex: 1; height: 46px; padding: 0 16px;
+      border: 1px solid var(--rule); border-right: 0;
+      border-radius: 10px 0 0 10px;
+      background: var(--surface); color: var(--ink);
+      font: 15px var(--sans);
+    }
+    .searchbox input:focus { outline: none; border-color: var(--green); }
+    .searchbox button {
+      height: 46px; padding: 0 18px;
+      border: 1px solid var(--green-dark); border-radius: 0 10px 10px 0;
+      background: var(--green); color: #f5f2e9;
+      font: 600 14px var(--sans);
+    }
+    .searchbox button:active { background: var(--green-dark); }
     .note { border-left: 3px solid var(--gold); background: var(--surface); border-radius: 0 12px 12px 0; padding: 14px 16px; margin: 0 0 30px; }
     .note h3 { margin: 0 0 6px; font: 600 15px var(--serif); }
     .note p { margin: 0; font-size: 13px; line-height: 1.6; color: #4c564e; }
@@ -45,6 +61,12 @@
   <div class="kicker">Verse for the day · KJV</div>
   <blockquote class="verse" id="verse">…</blockquote>
   <div class="ref" id="ref"></div>
+
+  <form class="searchbox" method="GET" action="https://duckduckgo.com/" autocomplete="off">
+    <input type="search" name="q" id="q" placeholder="Search the web safely" enterkeyhint="search" aria-label="Search the web safely">
+    <input type="hidden" name="kp" value="1">
+    <button type="submit">Search</button>
+  </form>
 
   <div class="note">
     <h3 id="advice-title"></h3>
@@ -77,6 +99,8 @@
   document.getElementById('ref').textContent = v.ref + ' · King James Version';
   document.getElementById('advice-title').textContent = a.title;
   document.getElementById('advice-body').textContent = a.body;
+  var q = document.getElementById('q');
+  if (q) q.focus();
 </script>
 </body>
 </html>

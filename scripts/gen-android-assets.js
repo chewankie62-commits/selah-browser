@@ -20,5 +20,14 @@ fs.writeFileSync(path.join(out, 'guard-blocklist.json'), JSON.stringify(blocklis
 const contentSrc = fs.readFileSync(path.join(root, 'shared', 'content.js'), 'utf8');
 fs.writeFileSync(path.join(out, 'verses.js'), contentSrc, 'utf8');
 
+/* Search-query signals: the same category vocabulary the desktop Guard applies
+ * to search queries, serialized as simple Java-usable keyword lists. */
+fs.writeFileSync(path.join(out, 'guard-query-signals.json'), JSON.stringify({
+  adult: ['porn', 'pornography', 'xxx', 'xvideos', 'xnxx', 'xhamster', 'onlyfans', 'nsfw', 'hentai', 'camgirl', 'nude girls', 'sex video'],
+  gambling: ['online casino', 'betting sites', 'free spins', 'sportsbook', 'blackjack online', 'roulette online', 'poker online', 'crypto casino', 'gamble online'],
+  occult: ['tarot reading', 'love spells', 'psychic reading', 'ouija board', 'black magic spells'],
+  substances: ['buy weed', 'buy cocaine', 'darknet market', 'buy drugs online']
+}, null, 2), 'utf8');
+
 const total = Object.values(blocklist).reduce((n, a) => n + a.length, 0);
-console.log('Android assets written: guard-blocklist.json (' + total + ' domains), verses.js');
+console.log('Android assets written: guard-blocklist.json (' + total + ' domains), guard-query-signals.json, verses.js');

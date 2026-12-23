@@ -10,6 +10,7 @@ import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.inputmethod.EditorInfo;
 import android.webkit.CookieManager;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -27,16 +28,19 @@ import org.json.JSONObject;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Set;
 
 /**
  * Selah for Android — a Chromium WebView browser.
  *
- * The Pure Web Guard checks every request against a local domain list before
- * it leaves the device, and strict SafeSearch is enforced for supported search
- * engines. The Guard is a local fence, not a guarantee; nothing is uploaded
+ * The Pure Web Guard checks every request against a local domain list and a
+ * local search-query vocabulary before it leaves the device; strict SafeSearch
+ * is enforced for the engines that support it and YouTube runs in Restricted
+ * Mode. The Guard is a local fence, not a guarantee; nothing is uploaded
  * anywhere by this app itself.
  */
 public class MainActivity extends Activity {
@@ -54,19 +58,21 @@ public class MainActivity extends Activity {
   private TextView guardBadge;
 
   private final Set<String> blockedDomains = new HashSet<String>();
+  private final List<String[]> querySignals = new ArrayList<String[]>(); /* {category, keyword} */
 
   @Override
   protected void onCreate(Bundle savedInstanceState) {
     super.onCreate(savedInstanceState);
     loadBlockList();
+    loadQuerySignals();
     buildUi();
+    enforceYouTubeRestricted();
 
     String start = HOME_URL;
     Intent inbound = getIntent();
-    if (inbound != null && inbound.getData() != null
-        && "http".equals(inbound.getData().getScheme())
-        || (inbound != null && inbound.getData() != null && "https".equals(inbound.getData().getScheme()))) {
-      start = inbound.getData().toString();
+    if (inbound != null && inbound.getData() != null) {
+      String scheme = inbound.getData().getScheme();
+      if ("http".equals(scheme) || "https".equals(scheme)) start = inbound.getData().toString();
     }
     web.loadUrl(start);
   }
@@ -95,6 +101,56 @@ public class MainActivity extends Activity {
     }
   }
 
+  private void loadQuerySignals() {
+    try {
+      InputStream in = getAssets().open("guard-query-signals.json");
+      StringBuilder sb = new StringBuilder();
+      byte[] buf = new byte[8192];
+      int n;
+      while ((n = in.read(buf)) > 0) {
+        sb.append(new String(buf, 0, n, "UTF-8"));
+      }
+      in.close();
+
+      JSONObject obj = new JSONObject(sb.toString());
+      Iterator<String> keys = obj.keys();
+      while (keys.hasNext()) {
+        String category = keys.next();
+        JSONArray list = obj.getJSONArray(category);
+        for (int i = 0; i < list.length(); i++) {
+          querySignals.add(new String[] { category, list.getString(i).toLowerCase() });
+        }
+      }
+    } catch (Exception e) {
+      android.util.Log.w("Selah", "Could not load query signals: " + e.getMessage());
+    }
+  }
+
+  /* Search queries headed to a search engine with blocked vocabulary are
+   * stopped before they leave the device, mirroring the desktop Guard. */
+  private String blockedQueryCategory(String url) {
+    try {
+      Uri u = Uri.parse(url);
+      String host = u.getHost() == null ? "" : u.getHost().toLowerCase();
+      if (host.startsWith("www.")) host = host.substring(4);
+      boolean isSearchEngine = host.endsWith("duckduckgo.com") || host.endsWith("bing.com")
+          || host.endsWith("google.com") || host.endsWith("search.brave.com")
+          || host.endsWith("search.yahoo.com") || host.endsWith("yandex.com")
+          || host.endsWith("startpage.com");
+      if (!isSearchEngine) return null;
+      String q = (u.getQueryParameter("q") != null ? u.getQueryParameter("q") : "")
+          + " " + (u.getQueryParameter("text") != null ? u.getQueryParameter("text") : "")
+          + " " + (u.getQueryParameter("p") != null ? u.getQueryParameter("p") : "")
+          + " " + (u.getQueryParameter("query") != null ? u.getQueryParameter("query") : "");
+      q = q.toLowerCase();
+      if (q.trim().isEmpty()) return null;
+      for (String[] signal : querySignals) {
+        if (q.contains(signal[1])) return signal[0];
+      }
+    } catch (Exception e) { /* fall through */ }
+    return null;
+  }
+
   private boolean isBlockedHost(String host) {
     if (host == null) return false;
     String h = host.toLowerCase();
@@ -105,24 +161,51 @@ public class MainActivity extends Activity {
     return false;
   }
 
+  /* YouTube Restricted Mode is cookie-based — set the documented PREF flag
+   * once at startup (merging over any existing flags is unnecessary on a
+   * fresh app session; YouTube merges server-side when signed out). */
+  private void enforceYouTubeRestricted() {
+    try {
+      CookieManager.getInstance().setCookie(".youtube.com", "PREF=f2=8000000; Path=/; Secure");
+      CookieManager.getInstance().setCookie(".youtube-nocookie.com", "PREF=f2=8000000; Path=/; Secure");
+      CookieManager.getInstance().flush();
+    } catch (Exception e) { /* cookie store unavailable — skip */ }
+  }
+
+  /* Strict SafeSearch for every engine the desktop enforces. */
   private String enforceSafeSearch(String url) {
     try {
       Uri u = Uri.parse(url);
       String host = u.getHost() == null ? "" : u.getHost().toLowerCase();
       if (host.startsWith("www.")) host = host.substring(4);
-
-      boolean hasQuery = u.getQueryParameter("q") != null || u.getQueryParameter("query") != null;
-      if (!hasQuery) return url;
+      String path = u.getPath() == null ? "" : u.getPath();
 
       Uri.Builder b = u.buildUpon();
-      if (host.equals("duckduckgo.com")) {
+      if (host.endsWith("duckduckgo.com")) {
         b.appendQueryParameter("kp", "1");
-      } else if (host.equals("bing.com") && u.getPath() != null && u.getPath().startsWith("/search")) {
+      } else if (host.equals("bing.com") && path.startsWith("/search")) {
         b.appendQueryParameter("adlt", "strict");
-      } else if (host.endsWith("google.com") && u.getPath() != null && u.getPath().startsWith("/search")) {
-        b.appendQueryParameter("safe", "active");
-      } else if (host.equals("search.brave.com")) {
+      } else if (host.endsWith("google.com")) {
+        String tbm = u.getQueryParameter("tbm");
+        String udm = u.getQueryParameter("udm");
+        boolean images = "isch".equals(tbm) || "2".equals(udm) || path.startsWith("/imgres");
+        if (path.startsWith("/search") || path.startsWith("/imgres")) {
+          b.appendQueryParameter("safe", "active");
+        } else if (images) {
+          b.appendQueryParameter("safe", "active");
+        } else {
+          return url;
+        }
+      } else if (host.equals("search.brave.com") && path.startsWith("/search")) {
         b.appendQueryParameter("safesearch", "strict");
+      } else if (host.endsWith("search.yahoo.com")
+          && (u.getQueryParameter("p") != null || u.getQueryParameter("q") != null)) {
+        b.appendQueryParameter("vm", "r");
+      } else if ((host.endsWith("yandex.com") || host.equals("ya.ru")) && path.startsWith("/search")) {
+        b.appendQueryParameter("family", "yes");
+      } else if (host.equals("startpage.com") && path.startsWith("/sp/search")) {
+        b.appendQueryParameter("cat", "web");
+        b.appendQueryParameter("plop", "1");
       } else {
         return url;
       }
@@ -152,7 +235,7 @@ public class MainActivity extends Activity {
     urlBox = new EditText(this);
     urlBox.setSingleLine(true);
     urlBox.setTextSize(13);
-    urlBox.setHint("Search or enter an address");
+    urlBox.setHint("Search the web safely");
     urlBox.setTextColor(COLOR_INK);
     urlBox.setHintTextColor(COLOR_MUTED);
     urlBox.setBackgroundResource(android.R.drawable.edit_text);
@@ -160,13 +243,25 @@ public class MainActivity extends Activity {
         new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
     urlLp.setMargins(dp(6), 0, dp(6), 0);
     urlBox.setLayoutParams(urlLp);
-    urlBox.setImeOptions(0x00000003 /* IME_ACTION_GO */);
+    urlBox.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
+    urlBox.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+        | android.text.InputType.TYPE_TEXT_VARIATION_URI);
     urlBox.setOnEditorActionListener(new android.widget.TextView.OnEditorActionListener() {
       @Override
       public boolean onEditorAction(android.widget.TextView v, int actionId, android.view.KeyEvent event) {
-        String q = urlBox.getText().toString().trim();
-        if (!q.isEmpty()) go(q);
-        return true;
+        /* Accept any IME action and the plain Enter key; some keyboards send
+         * actionId 0. A null actionId with a key event is the hardware path. */
+        if (event == null || event.getAction() == android.view.KeyEvent.ACTION_DOWN
+            || actionId == EditorInfo.IME_ACTION_SEARCH
+            || actionId == EditorInfo.IME_ACTION_GO
+            || actionId == EditorInfo.IME_NULL) {
+          String q = urlBox.getText().toString().trim();
+          if (!q.isEmpty()) {
+            go(q);
+            return true;
+          }
+        }
+        return false;
       }
     });
 
@@ -246,7 +341,9 @@ public class MainActivity extends Activity {
 
       @Override
       public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
-        if (isBlockedHost(request.getUrl().getHost())) {
+        Uri u = request.getUrl();
+        String host = u.getHost();
+        if (isBlockedHost(host)) {
           try {
             return new WebResourceResponse("text/html", "utf-8", 403, "Blocked", null,
                 getAssets().open("blocked.html"));
@@ -255,12 +352,25 @@ public class MainActivity extends Activity {
                 new ByteArrayInputStream("Blocked".getBytes()));
           }
         }
+        if ("http".equals(u.getScheme()) || "https".equals(u.getScheme())) {
+          String queryCategory = blockedQueryCategory(u.toString());
+          if (queryCategory != null) {
+            try {
+              return new WebResourceResponse("text/html", "utf-8", 403, "Blocked", null,
+                  getAssets().open("blocked.html"));
+            } catch (Exception e) {
+              return new WebResourceResponse("text/plain", "utf-8", 403, "Blocked", null,
+                  new ByteArrayInputStream("Blocked".getBytes()));
+            }
+          }
+        }
         return null;
       }
 
       @Override
       public void onPageFinished(WebView view, String url) {
-        urlBox.setText(url.startsWith("file:///android_asset/") ? "" : url);
+        boolean isHome = url.startsWith("file:///android_asset/");
+        urlBox.setText(isHome ? "" : url);
         boolean blocked = isBlockedHost(url);
         guardBadge.setText(blocked ? "!" : "Guard");
         guardBadge.setBackgroundColor(blocked ? COLOR_DANGER : COLOR_GREEN);
@@ -286,6 +396,8 @@ public class MainActivity extends Activity {
     setContentView(root);
   }
 
+  /* Address-bar entry: full URLs go straight there; domain-like inputs get an
+   * https prefix; anything else becomes a strict-safe DuckDuckGo search. */
   private void go(String input) {
     String q = input.trim();
     String target;
@@ -296,6 +408,7 @@ public class MainActivity extends Activity {
     } else {
       target = "https://duckduckgo.com/?q=" + Uri.encode(q) + "&kp=1";
     }
+    target = enforceSafeSearch(target);
     web.loadUrl(target);
   }
 
@@ -307,6 +420,9 @@ public class MainActivity extends Activity {
     b.setTextColor(COLOR_GREEN);
     b.setBackgroundColor(Color.TRANSPARENT);
     b.setBackground(null);
+    b.setMinWidth(0);
+    b.setMinimumWidth(0);
+    b.setMinimumHeight(0);
     return b;
   }
 

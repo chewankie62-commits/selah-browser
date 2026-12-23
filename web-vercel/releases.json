@@ -26,9 +26,9 @@
       "platform": "Android APK",
       "artifact": "Selah-2.1.0.apk",
       "url": "https://github.com/chewankie62-commits/selah-browser/releases/latest/download/Selah-2.1.0.apk",
-      "bytes": 58433,
-      "size": "57 KB",
-      "sha256": "a77d4f21016befb8bd9507135a91a55fea1dc2f0afbb975ddaea4e9e07a5d10e",
+      "bytes": 62606,
+      "size": "61 KB",
+      "sha256": "15e1d8ebfc3784b00a51cc037e3b3ddf536418d80893c6a679bd2ca9a9e5a2cb",
       "signing": "APK signature v1+v2 (local keystore)"
     },
     {
