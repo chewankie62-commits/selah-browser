@@ -442,3 +442,34 @@ console.log('\n' + passed + ' passed, ' + failed + ' failed');
 console.log('Verses: ' + content.VERSES.length + ' · Notes: ' + content.ADVICE.length +
   ' · Guard domains: ' + Object.values(guard.DOMAINS).reduce((n, a) => n + a.length, 0));
 process.exit(failed ? 1 : 0);
+
+/* ---------- PDF editor ---------- */
+section('PDF editor');
+const pdfEditorSrc = fs.readFileSync('renderer/pdf-editor.js', 'utf8');
+ok('PDF editor: loads lazily, renders off-device libs only from the local bundle', pdfEditorSrc.includes("import('./pdf/pdf.min.mjs')") && pdfEditorSrc.includes('pdf-lib.esm.min.js'));
+ok('PDF editor: supports text, highlight, whiteout and form filling', ['text','highlight','whiteout'].every(t => pdfEditorSrc.includes("type === '" + t + "'")) && pdfEditorSrc.includes('getForm'));
+ok('PDF editor: save goes through a user dialog in Electron, blob download in preview', pdfEditorSrc.includes('pdf:save') && pdfEditorSrc.includes('URL.createObjectURL'));
+ok('PDF editor: main process writes only via save dialog, validates path + size', (() => {
+  const m = fs.readFileSync('electron/main.js', 'utf8');
+  return m.includes("case 'pdf:save'") && m.includes('showSaveDialog') && m.includes('not a pdf path') && m.includes('200 * 1024 * 1024');
+})());
+ok('PDF libs bundled locally (no CDN), licences documented', fs.existsSync('renderer/pdf/pdf.min.mjs') && fs.existsSync('renderer/pdf/pdf-lib.esm.min.js') && fs.readFileSync('SOURCES.md','utf8').includes('pdf.js') && fs.readFileSync('SOURCES.md','utf8').includes('MIT'));
+(async () => {
+  try {
+    const { PDFDocument, StandardFonts } = require('../node_modules/pdf-lib');
+    const doc = await PDFDocument.create();
+    const pg = doc.addPage([595, 842]);
+    const f = await doc.embedFont(StandardFonts.Helvetica);
+    pg.drawText('round trip', { x: 50, y: 700, size: 14, font: f });
+    const form = doc.getForm();
+    const fld = form.createTextField('a-field');
+    fld.addToPage(pg, { x: 50, y: 600, width: 200, height: 24 });
+    fld.setText('sent');
+    const bytes = await doc.save();
+    const re = await PDFDocument.load(bytes);
+    const back = re.getForm().getTextField('a-field').getText();
+    ok('PDF pipeline round-trips form data', back === 'sent', back);
+  } catch (e) {
+    ok('PDF pipeline round-trips form data', false, e.message);
+  }
+})();

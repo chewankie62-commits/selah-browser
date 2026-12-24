@@ -1861,6 +1861,23 @@ function registerIpc() {
         const cfg = selahAI.isConfigured(store.settings());
         return { configured: cfg, enabled: Boolean(store.settings().aiEnabled) };
       }
+      case 'pdf:save': {
+        /* Writes ONLY through a save dialog the user completes — the editor
+         * never writes to an arbitrary path. Data is the raw edited PDF. */
+        const bytes = Buffer.from(payload.data || []);
+        if (!bytes.length || bytes.length > 200 * 1024 * 1024) return { error: 'invalid data' };
+        const suggested = String(payload.name || 'edited.pdf').replace(/[^\w\- .]+/g, '_');
+        const res = await dialog.showSaveDialog(win, {
+          title: 'Save edited PDF',
+          defaultPath: path.join(app.getPath('downloads'), suggested),
+          filters: [{ name: 'PDF document', extensions: ['pdf'] }]
+        });
+        if (res.canceled || !res.filePath) return { canceled: true };
+        if (!/\.pdf$/i.test(res.filePath)) return { error: 'not a pdf path' };
+        fs.writeFileSync(res.filePath, bytes);
+        toast('PDF saved', 'success');
+        return { path: res.filePath };
+      }
       case 'privacy:clearData': {
         const opts = payload || {};
         if (opts.all) {

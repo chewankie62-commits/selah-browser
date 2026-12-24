@@ -31,3 +31,12 @@ Browser conventions were reviewed against official help/documentation from Chrom
 - [Vivaldi: Workspaces and moving tabs between them](https://help.vivaldi.com/desktop/tabs/workspaces/)
 - [Electron: Chrome extension support limits](https://www.electronjs.org/docs/latest/api/extensions)
 - [Chrome for Developers: declare extension permissions](https://developer.chrome.com/docs/extensions/mv3/declare_permissions/)
+
+
+## PDF editor libraries
+- pdf.js (Mozilla) — Apache License 2.0 — bundled locally in renderer/pdf/ (no CDN fetch). Source: https://github.com/mozilla/pdf.js
+- pdf-lib — MIT License (c) 2019 Andrew Dillon — bundled locally. Source: https://github.com/Hopding/pdf-lib
+- KJV Scripture: public domain.
+- Helpline numbers: sources cited inline in shared/counsel.js and in PRIVACY.md (verified 2026-12-21/22; 1511 Cameroon marked unverified-current).
+- Apple Human Interface Guidelines (design reference): https://developer.apple.com/design/human-interface-guidelines/
+- Arc sunset fact (Dec 22, 2026): https://www.howtogeek.com/arc-browser-dead-tried-brave-vivaldi-and-zen-to-find-the-best-replacement/ + https://browsers.to/compare/arc-vs-vivaldi

@@ -25,6 +25,7 @@ const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.css':  'text/css; charset=utf-8',
   '.js':   'application/javascript; charset=utf-8',
+  '.mjs':  'application/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.md':   'text/markdown; charset=utf-8',
   '.svg':  'image/svg+xml',
@@ -41,8 +42,9 @@ const MIME = {
 
 function isPublicFile(rel) {
   if (['index.html', 'site.css', 'README.md', 'PRIVACY.md', 'SECURITY.md', 'SOURCES.md', 'QA-PERSONAS.md', 'PUBLISH-FREE.md', 'releases.json', 'site-images.js'].includes(rel)) return true;
-  if (['renderer/index.html', 'renderer/styles.css', 'renderer/app.js', 'renderer/demo.js', 'renderer/soundscapes.js'].includes(rel)) return true;
-  if (['shared/content.js', 'shared/guard.js', 'shared/browser-data.js', 'shared/bookmarks.js', 'shared/counsel.js'].includes(rel)) return true;
+  if (['renderer/index.html', 'renderer/styles.css', 'renderer/app.js', 'renderer/demo.js', 'renderer/soundscapes.js', 'renderer/pdf-editor.js', 'renderer/pdf-editor.css'].includes(rel)) return true;
+  if (['shared/content.js', 'shared/guard.js', 'shared/browser-data.js', 'shared/bookmarks.js', 'shared/counsel.js', 'shared/ai.js'].includes(rel)) return true;
+  if (rel.startsWith('renderer/pdf/') && /^renderer\/pdf\/[\w.-]+\.(?:mjs|js)$/.test(rel)) return true;
   if (rel === 'build/icon.png' || rel === 'build/certs/selah-project-selfsigned.cer') return true;
   if (rel.startsWith('renderer/assets/')) return /^renderer\/assets\/[\w.-]+\.(?:png|jpe?g|webp)$/.test(rel);
   if (rel.startsWith('build/site/')) return /^build\/site\/[\w.-]+\.png$/.test(rel);

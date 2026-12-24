@@ -369,7 +369,7 @@
     if (sig === lastViewportSig) return;
     lastViewportSig = sig;
 
-    const pages = ['newtab','welcome','news','extensions','today','counsel','reader','blocked','settings','about','error','loading'];
+    const pages = ['newtab','welcome','news','extensions','today','counsel','reader','blocked','pdf','settings','about','error','loading'];
     pages.forEach(p => { $('page-' + p).hidden = true; });
     if (isElectronWeb) return;
 
@@ -386,6 +386,7 @@
     else if (name === 'counsel') renderCounselPage(t);
     else if (name === 'reader') renderReaderPage(t);
     else if (name === 'blocked') renderBlockedPage(t);
+    else if (name === 'pdf' && window.SelahPdf) window.SelahPdf.render();
     else if (name === 'settings') renderSettingsPage();
     else if (name === 'about') renderAboutPage();
     else if (name === 'error') renderErrorPage(t);
